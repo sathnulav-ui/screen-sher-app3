@@ -8,309 +8,288 @@
 <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
 
 <style>
-* {
-    box-sizing: border-box;
+*{box-sizing:border-box}
+
+body{
+margin:0;
+min-height:100vh;
+font-family:'Segoe UI',Arial,sans-serif;
+color:white;
+background:#080f20;
+overflow-x:hidden;
 }
 
-body {
-    margin: 0;
-    min-height: 100vh;
-    font-family: 'Segoe UI', Arial, sans-serif;
-    color: white;
-    background: #080f20;
-    overflow-x: hidden;
+.bg-art{
+position:fixed;
+inset:0;
+width:100%;
+height:100%;
+z-index:-2;
+pointer-events:none;
 }
 
-/* BACKGROUND IMAGE / TECHNOLOGY DESIGN */
-
-.bg-art {
-    position: fixed;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    z-index: -2;
-    pointer-events: none;
+.bg-overlay{
+position:fixed;
+inset:0;
+z-index:-1;
+background:
+linear-gradient(180deg,rgba(5,12,29,.72),rgba(5,12,29,.91)),
+radial-gradient(circle at 50% 80%,rgba(37,99,235,.2),transparent 55%);
+pointer-events:none;
 }
 
-.bg-overlay {
-    position: fixed;
-    inset: 0;
-    z-index: -1;
-    background:
-        linear-gradient(180deg,
-        rgba(5,12,29,.72),
-        rgba(5,12,29,.90)),
-        radial-gradient(circle at 50% 80%,
-        rgba(37,99,235,.20),
-        transparent 55%);
-    pointer-events: none;
+.page{
+min-height:100vh;
+display:flex;
+flex-direction:column;
+align-items:center;
+padding:40px 16px 20px;
 }
 
-.page {
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    padding: 45px 18px 20px;
+.container{
+width:100%;
+max-width:950px;
+padding:30px;
+background:rgba(17,30,54,.91);
+border:1px solid rgba(56,189,248,.35);
+border-radius:18px;
+box-shadow:0 15px 60px rgba(0,0,0,.5),0 0 35px rgba(14,165,233,.12);
+backdrop-filter:blur(14px);
+text-align:center;
 }
 
-/* MAIN PANEL */
-
-.container {
-    width: 100%;
-    max-width: 950px;
-    padding: 30px;
-    background: rgba(17,30,54,.90);
-    border: 1px solid rgba(56,189,248,.35);
-    border-radius: 18px;
-    box-shadow:
-        0 15px 60px rgba(0,0,0,.5),
-        0 0 35px rgba(14,165,233,.12);
-    backdrop-filter: blur(14px);
-    text-align: center;
+h1{
+margin:0;
+font-size:30px;
+color:#7dd3fc;
+text-shadow:0 0 18px rgba(56,189,248,.5);
 }
 
-h1 {
-    margin: 0;
-    font-size: 30px;
-    color: #7dd3fc;
-    text-shadow: 0 0 18px rgba(56,189,248,.5);
+.subtitle{
+color:#a5b4fc;
+margin-top:9px;
+font-size:14px;
 }
 
-.subtitle {
-    color: #a5b4fc;
-    margin-top: 9px;
-    font-size: 14px;
+.live-status{
+display:inline-block;
+margin-top:20px;
+padding:7px 17px;
+border-radius:30px;
+background:rgba(22,163,74,.15);
+color:#4ade80;
+border:1px solid #16a34a;
+font-size:12px;
+letter-spacing:1px;
 }
 
-.live-status {
-    display: inline-block;
-    margin-top: 20px;
-    padding: 7px 17px;
-    border-radius: 30px;
-    background: rgba(22,163,74,.15);
-    color: #4ade80;
-    border: 1px solid #16a34a;
-    font-size: 12px;
-    letter-spacing: 1px;
+#room-info{
+margin:22px 0;
+font-size:17px;
+color:#cbd5e1;
 }
 
-/* ROOM ID */
-
-#room-info {
-    margin: 22px 0;
-    font-size: 17px;
-    color: #cbd5e1;
+.id-badge{
+display:inline-block;
+background:#071225;
+border:1px solid #38bdf8;
+color:#7dd3fc;
+padding:9px 20px;
+border-radius:9px;
+font-size:25px;
+letter-spacing:5px;
+margin-left:8px;
 }
 
-.id-badge {
-    display: inline-block;
-    background: #071225;
-    border: 1px solid #38bdf8;
-    color: #7dd3fc;
-    padding: 9px 20px;
-    border-radius: 9px;
-    font-size: 25px;
-    letter-spacing: 5px;
-    margin-left: 8px;
-    box-shadow: 0 0 15px rgba(56,189,248,.18);
+#status-msg{
+background:rgba(5,12,29,.8);
+border:1px solid rgba(71,85,105,.6);
+padding:13px;
+border-radius:9px;
+color:#cbd5e1;
+font-size:14px;
+margin:15px 0 22px;
 }
 
-/* STATUS */
-
-#status-msg {
-    background: rgba(5,12,29,.8);
-    border: 1px solid rgba(71,85,105,.6);
-    padding: 13px;
-    border-radius: 9px;
-    color: #cbd5e1;
-    font-size: 14px;
-    margin: 15px 0 22px;
+.controls{
+display:flex;
+justify-content:center;
+align-items:center;
+flex-wrap:wrap;
+gap:12px;
+margin:18px 0;
 }
 
-/* BUTTONS */
-
-.controls {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 12px;
-    margin: 18px 0;
+button{
+border:1px solid rgba(125,211,252,.3);
+padding:13px 19px;
+border-radius:9px;
+background:linear-gradient(135deg,#0284c7,#2563eb);
+color:white;
+font-size:14px;
+font-weight:bold;
+cursor:pointer;
+transition:.25s;
 }
 
-button {
-    border: 1px solid rgba(125,211,252,.3);
-    padding: 13px 19px;
-    border-radius: 9px;
-    background: linear-gradient(135deg,#0284c7,#2563eb);
-    color: white;
-    font-size: 14px;
-    font-weight: bold;
-    cursor: pointer;
-    transition: .25s;
+button:hover{
+transform:translateY(-3px);
+box-shadow:0 5px 20px rgba(56,189,248,.35);
 }
 
-button:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 5px 20px rgba(56,189,248,.35);
+button:disabled{
+opacity:.4;
+cursor:not-allowed;
+transform:none;
 }
 
-button:disabled {
-    opacity: .45;
-    cursor: not-allowed;
-    transform: none;
+.mic-on{background:linear-gradient(135deg,#16a34a,#059669)}
+.mic-off{background:linear-gradient(135deg,#dc2626,#991b1b)}
+.stop-btn{background:linear-gradient(135deg,#dc2626,#991b1b)}
+.record-btn{background:linear-gradient(135deg,#e11d48,#9f1239)}
+.record-stop{background:linear-gradient(135deg,#dc2626,#991b1b)}
+.download-btn{background:linear-gradient(135deg,#059669,#047857)}
+
+input{
+padding:13px;
+width:145px;
+border-radius:9px;
+border:1px solid #38bdf8;
+background:#071225;
+color:white;
+font-size:18px;
+text-align:center;
+letter-spacing:3px;
+outline:none;
 }
 
-.mic-on {
-    background: linear-gradient(135deg,#16a34a,#059669);
+input:focus{
+box-shadow:0 0 15px rgba(56,189,248,.3);
 }
 
-.mic-off {
-    background: linear-gradient(135deg,#dc2626,#991b1b);
+.video-box{
+margin-top:25px;
+padding:10px;
+background:rgba(2,6,23,.7);
+border:1px solid rgba(56,189,248,.4);
+border-radius:13px;
 }
 
-.stop-btn {
-    background: linear-gradient(135deg,#dc2626,#991b1b);
+video{
+width:100%;
+max-height:480px;
+background:#000;
+border-radius:8px;
+display:block;
 }
 
-/* INPUT */
-
-input {
-    padding: 13px;
-    width: 145px;
-    border-radius: 9px;
-    border: 1px solid #38bdf8;
-    background: #071225;
-    color: white;
-    font-size: 18px;
-    text-align: center;
-    letter-spacing: 3px;
-    outline: none;
+.section-title{
+color:#7dd3fc;
+margin-top:25px;
 }
 
-input:focus {
-    box-shadow: 0 0 15px rgba(56,189,248,.3);
+.record-panel{
+margin-top:25px;
+padding:20px;
+border:1px solid rgba(244,63,94,.4);
+background:rgba(30,10,30,.35);
+border-radius:13px;
 }
 
-/* VIDEO */
-
-.video-box {
-    margin-top: 25px;
-    padding: 10px;
-    background: rgba(2,6,23,.7);
-    border: 1px solid rgba(56,189,248,.4);
-    border-radius: 13px;
+.record-status{
+color:#fda4af;
+font-size:14px;
+margin:12px;
 }
 
-video {
-    width: 100%;
-    max-height: 480px;
-    background: #000;
-    border-radius: 8px;
-    display: block;
+.record-dot{
+display:inline-block;
+width:9px;
+height:9px;
+background:#ef4444;
+border-radius:50%;
+margin-right:7px;
 }
 
-/* FOOTER */
-
-.footer {
-    margin-top: auto;
-    padding-top: 45px;
-    text-align: center;
-    color: #94a3b8;
-    font-size: 13px;
+.recording{
+animation:pulse 1s infinite;
 }
 
-.footer strong {
-    color: #38bdf8;
-    font-size: 17px;
-    letter-spacing: 1px;
-    text-shadow: 0 0 15px rgba(56,189,248,.5);
+@keyframes pulse{
+50%{opacity:.25}
 }
 
-.footer-line {
-    width: 100px;
-    height: 2px;
-    background: linear-gradient(90deg,transparent,#38bdf8,transparent);
-    margin: 12px auto;
+.footer{
+margin-top:auto;
+padding-top:45px;
+text-align:center;
+color:#94a3b8;
+font-size:13px;
 }
 
-@media(max-width:600px) {
-    .page {
-        padding: 20px 12px;
-    }
+.footer strong{
+color:#38bdf8;
+font-size:17px;
+letter-spacing:1px;
+text-shadow:0 0 15px rgba(56,189,248,.5);
+}
 
-    .container {
-        padding: 20px 14px;
-    }
+.footer-line{
+width:100px;
+height:2px;
+background:linear-gradient(90deg,transparent,#38bdf8,transparent);
+margin:12px auto;
+}
 
-    h1 {
-        font-size: 23px;
-    }
-
-    .id-badge {
-        font-size: 21px;
-    }
-
-    button {
-        width: 100%;
-    }
-
-    input {
-        width: 100%;
-    }
-
-    .controls > div {
-        width: 100%;
-        display: flex;
-        flex-direction: column;
-        gap: 10px;
-    }
+@media(max-width:600px){
+.page{padding:20px 12px}
+.container{padding:20px 14px}
+h1{font-size:23px}
+button{width:100%}
+input{width:100%}
+.controls>div{
+width:100%;
+display:flex;
+flex-direction:column;
+gap:10px;
+}
 }
 </style>
 </head>
 
 <body>
 
-<!-- FULL SCREEN TECHNOLOGY BACKGROUND -->
+<!-- TECHNOLOGY BACKGROUND -->
 
 <svg class="bg-art" viewBox="0 0 1600 900"
 preserveAspectRatio="xMidYMid slice"
 xmlns="http://www.w3.org/2000/svg">
 
 <defs>
-    <radialGradient id="glow">
-        <stop offset="0%" stop-color="#2563eb" stop-opacity=".55"/>
-        <stop offset="100%" stop-color="#080f20" stop-opacity="0"/>
-    </radialGradient>
-
-    <linearGradient id="line" x1="0" x2="1">
-        <stop offset="0%" stop-color="#2563eb" stop-opacity="0"/>
-        <stop offset="50%" stop-color="#38bdf8" stop-opacity=".8"/>
-        <stop offset="100%" stop-color="#7c3aed" stop-opacity="0"/>
-    </linearGradient>
+<radialGradient id="glow">
+<stop offset="0%" stop-color="#2563eb" stop-opacity=".55"/>
+<stop offset="100%" stop-color="#080f20" stop-opacity="0"/>
+</radialGradient>
+<linearGradient id="line">
+<stop offset="0%" stop-color="#2563eb" stop-opacity="0"/>
+<stop offset="50%" stop-color="#38bdf8" stop-opacity=".8"/>
+<stop offset="100%" stop-color="#7c3aed" stop-opacity="0"/>
+</linearGradient>
 </defs>
 
 <rect width="1600" height="900" fill="#080f20"/>
-
 <circle cx="800" cy="650" r="520" fill="url(#glow)"/>
-<circle cx="150" cy="400" r="350" fill="url(#glow)" opacity=".4"/>
-<circle cx="1450" cy="250" r="350" fill="url(#glow)" opacity=".35"/>
+<circle cx="150" cy="400" r="350" fill="url(#glow)"/>
+<circle cx="1450" cy="250" r="350" fill="url(#glow)"/>
 
-<!-- Technology circuit lines -->
-
-<g fill="none" stroke="url(#line)" stroke-width="2" opacity=".6">
-
+<g fill="none" stroke="url(#line)" stroke-width="2">
 <path d="M0 580 H180 L250 510 H420 L500 430"/>
 <path d="M0 650 H120 L200 570 H350"/>
 <path d="M1600 530 H1420 L1340 450 H1180 L1100 380"/>
 <path d="M1600 680 H1460 L1380 600 H1250"/>
 <path d="M450 900 L550 800 V700 L650 600"/>
 <path d="M1150 900 L1050 800 V700 L950 600"/>
-
 </g>
-
-<!-- Circuit points -->
 
 <g fill="#38bdf8">
 <circle cx="180" cy="580" r="5"/>
@@ -319,30 +298,13 @@ xmlns="http://www.w3.org/2000/svg">
 <circle cx="1420" cy="530" r="5"/>
 <circle cx="1180" cy="450" r="5"/>
 <circle cx="1460" cy="680" r="5"/>
-<circle cx="550" cy="800" r="5"/>
-<circle cx="1050" cy="800" r="5"/>
 </g>
-
-<!-- Decorative network circles -->
 
 <g fill="none" stroke="#38bdf8" opacity=".18">
 <circle cx="800" cy="650" r="250"/>
 <circle cx="800" cy="650" r="330"/>
 <circle cx="800" cy="650" r="420"/>
 </g>
-
-<!-- Floating lights -->
-
-<g fill="#7dd3fc" opacity=".65">
-<circle cx="220" cy="220" r="2"/>
-<circle cx="400" cy="330" r="3"/>
-<circle cx="1300" cy="200" r="2"/>
-<circle cx="1450" cy="350" r="3"/>
-<circle cx="700" cy="820" r="2"/>
-<circle cx="950" cy="180" r="2"/>
-<circle cx="1100" cy="760" r="3"/>
-</g>
-
 </svg>
 
 <div class="bg-overlay"></div>
@@ -359,13 +321,9 @@ Professional Screen Sharing & Microphone System
 
 <div class="live-status">● LIVE SYSTEM READY</div>
 
-<div id="room-info">
-Generating Room ID...
-</div>
+<div id="room-info">Generating Room ID...</div>
 
-<div id="status-msg">
-Connecting to server...
-</div>
+<div id="status-msg">Connecting to server...</div>
 
 <div class="controls">
 
@@ -385,16 +343,14 @@ onclick="toggleMic()">
 
 </div>
 
-<hr style="border-color:#334155;margin:28px 0;">
+<hr style="border-color:#334155;margin:28px 0">
 
-<h3 style="color:#7dd3fc;">🔗 Join Screen Share</h3>
+<h3 class="section-title">🔗 Join Screen Share</h3>
 
 <div class="controls">
-
 <div>
-<input
+<input id="remote-id"
 type="text"
-id="remote-id"
 maxlength="6"
 inputmode="numeric"
 placeholder="Room ID">
@@ -403,7 +359,6 @@ placeholder="Room ID">
 Join & View
 </button>
 </div>
-
 </div>
 
 <div class="video-box">
@@ -411,17 +366,58 @@ Join & View
 autoplay playsinline controls></video>
 </div>
 
+<!-- RECORDING PANEL -->
+
+<div class="record-panel">
+
+<h3 style="color:#fda4af;margin-top:0">
+🔴 Screen Recording Studio
+</h3>
+
+<p style="color:#cbd5e1;font-size:14px">
+Record your shared screen and microphone audio.
+</p>
+
+<div id="record-status" class="record-status">
+Recording is OFF
+</div>
+
+<div class="controls">
+
+<button id="start-record"
+class="record-btn"
+onclick="startRecording()" disabled>
+⏺ Start Recording
+</button>
+
+<button id="stop-record"
+class="record-stop"
+onclick="stopRecording()" disabled>
+⏹ Stop Recording
+</button>
+
+<button id="download-record"
+class="download-btn"
+onclick="downloadRecording()" disabled>
+⬇ Download Video
+</button>
+
+</div>
+
+<p style="font-size:12px;color:#94a3b8">
+Recording format: WebM
+</p>
+
+</div>
+
 </div>
 
 <footer class="footer">
 
-<div>Designed for Live Screen Sharing</div>
-
+<div>Live Screen Sharing System</div>
 <div class="footer-line"></div>
-
 <div>Powered by <strong>eye.lk</strong></div>
-
-<div style="margin-top:8px;">
+<div style="margin-top:8px">
 © 2026 All Rights Reserved
 </div>
 
@@ -437,39 +433,53 @@ const statusMsg = document.getElementById("status-msg");
 const micBtn = document.getElementById("mic-btn");
 const stopBtn = document.getElementById("stop-btn");
 
+const recordStatus = document.getElementById("record-status");
+const startRecordBtn = document.getElementById("start-record");
+const stopRecordBtn = document.getElementById("stop-record");
+const downloadBtn = document.getElementById("download-record");
+
 let peer = null;
 let shortId = null;
+
 let screenStream = null;
 let micStream = null;
 let combinedStream = null;
 let micEnabled = false;
 let activeCalls = [];
 
+let mediaRecorder = null;
+let recordingChunks = [];
+let recordingBlob = null;
+let recordingUrl = null;
+let recordingAudioContext = null;
+
+
 // Generate Room ID
 
-function generateShortId() {
-    return Math.floor(100000 + Math.random() * 900000).toString();
+function generateShortId(){
+    return Math.floor(100000 + Math.random()*900000).toString();
 }
+
 
 // Initialize PeerJS
 
-function initPeer() {
+function initPeer(){
 
     shortId = generateShortId();
 
     peer = new Peer("vihan-ss-" + shortId);
 
-    peer.on("open", () => {
+    peer.on("open",()=>{
         roomInfo.innerHTML =
-        'Your Room ID: <span class="id-badge">' +
-        shortId + '</span>';
+        'Your Room ID: <span class="id-badge">'+
+        shortId+'</span>';
 
         statusMsg.innerText = "Ready! Start Screen Share.";
     });
 
-    peer.on("call", call => {
+    peer.on("call",call=>{
 
-        if (!screenStream || !combinedStream) {
+        if(!screenStream || !combinedStream){
             statusMsg.innerText = "Please start Screen Share first.";
             call.close();
             return;
@@ -482,260 +492,473 @@ function initPeer() {
         statusMsg.innerText =
         "Viewer connected! Sending screen and audio.";
 
-        call.on("close", () => {
-            activeCalls = activeCalls.filter(c => c !== call);
+        call.on("close",()=>{
+            activeCalls = activeCalls.filter(c=>c!==call);
         });
     });
 
-    peer.on("error", err => {
+    peer.on("error",err=>{
 
         console.error(err);
 
-        if (err.type === "unavailable-id") {
+        if(err.type==="unavailable-id"){
             peer.destroy();
             initPeer();
-        } else {
-            statusMsg.innerText = "Connection Error: " + err.type;
+        }else{
+            statusMsg.innerText = "Connection Error: "+err.type;
         }
     });
 }
 
 initPeer();
 
-// Combine screen and microphone tracks
 
-function rebuildCombinedStream() {
+// Rebuild Screen + Mic Stream
 
-    const tracks = [];
+function rebuildCombinedStream(){
 
-    if (screenStream) {
+    const tracks=[];
+
+    if(screenStream){
         tracks.push(...screenStream.getVideoTracks());
         tracks.push(...screenStream.getAudioTracks());
     }
 
-    if (micStream) {
+    if(micStream){
         tracks.push(...micStream.getAudioTracks());
     }
 
     combinedStream = new MediaStream(tracks);
 }
 
-// Microphone button
 
-function updateMicButton() {
+// Microphone Button
+
+function updateMicButton(){
 
     micBtn.innerText = micEnabled
-        ? "🎤 Mic: ON (Mute)"
-        : "🎤 Mic: OFF (Unmute)";
+    ? "🎤 Mic: ON (Mute)"
+    : "🎤 Mic: OFF (Unmute)";
 
     micBtn.className = micEnabled
-        ? "mic-on"
-        : "mic-off";
+    ? "mic-on"
+    : "mic-off";
 }
+
 
 // Start Screen Share
 
-async function startScreenShare() {
+async function startScreenShare(){
 
-    try {
+    try{
 
-        screenStream = await navigator.mediaDevices.getDisplayMedia({
-            video: { cursor: "always" },
-            audio: true
+        screenStream =
+        await navigator.mediaDevices.getDisplayMedia({
+            video:{cursor:"always"},
+            audio:true
         });
 
-        if (!micStream) {
+        if(!micStream){
 
-            try {
+            try{
 
-                micStream = await navigator.mediaDevices.getUserMedia({
-                    audio: {
-                        echoCancellation: true,
-                        noiseSuppression: true,
-                        autoGainControl: true
+                micStream =
+                await navigator.mediaDevices.getUserMedia({
+                    audio:{
+                        echoCancellation:true,
+                        noiseSuppression:true,
+                        autoGainControl:true
                     },
-                    video: false
+                    video:false
                 });
 
-                micEnabled = true;
+                micEnabled=true;
 
-            } catch (error) {
+            }catch(error){
 
-                console.error("Mic permission:", error);
-                micEnabled = false;
+                console.error("Mic Error:",error);
+                micEnabled=false;
 
-                alert("Microphone permission ලබාදෙන්න.");
+                alert("Please allow Microphone permission.");
 
             }
         }
 
-        micStream?.getAudioTracks().forEach(track => {
-            track.enabled = micEnabled;
-        });
+        if(micStream){
+            micStream.getAudioTracks().forEach(track=>{
+                track.enabled=micEnabled;
+            });
+        }
 
         updateMicButton();
         rebuildCombinedStream();
 
-        videoElement.srcObject = screenStream;
-        videoElement.muted = true;
+        videoElement.srcObject=screenStream;
+        videoElement.muted=true;
 
-        stopBtn.disabled = false;
+        stopBtn.disabled=false;
+        startRecordBtn.disabled=false;
 
-        statusMsg.innerText =
-        "Screen Share Active!";
+        statusMsg.innerText="Screen Share Active!";
 
         screenStream.getVideoTracks()[0].addEventListener(
-            "ended", stopScreenShare, { once: true }
+            "ended",stopScreenShare,{once:true}
         );
 
-    } catch (error) {
+    }catch(error){
 
         console.error(error);
-        statusMsg.innerText = "Screen sharing cancelled.";
+        statusMsg.innerText="Screen sharing cancelled.";
 
     }
 }
 
-// Toggle Microphone
 
-async function toggleMic() {
+// Microphone ON / OFF
 
-    try {
+async function toggleMic(){
 
-        if (!micStream) {
+    try{
 
-            micStream = await navigator.mediaDevices.getUserMedia({
-                audio: {
-                    echoCancellation: true,
-                    noiseSuppression: true,
-                    autoGainControl: true
-                }
+        if(!micStream){
+
+            micStream =
+            await navigator.mediaDevices.getUserMedia({
+                audio:{
+                    echoCancellation:true,
+                    noiseSuppression:true,
+                    autoGainControl:true
+                },
+                video:false
             });
 
-            // Existing viewers must reconnect for a newly acquired track.
+            if(activeCalls.length){
 
-            if (activeCalls.length) {
-                activeCalls.forEach(call => call.close());
-                activeCalls = [];
+                activeCalls.forEach(call=>call.close());
+                activeCalls=[];
 
-                alert("Please ask the Viewer to Join again.");
+                alert("Please ask Viewer to Join again.");
             }
         }
 
-        micEnabled = !micEnabled;
+        micEnabled=!micEnabled;
 
-        micStream.getAudioTracks().forEach(track => {
-            track.enabled = micEnabled;
+        micStream.getAudioTracks().forEach(track=>{
+            track.enabled=micEnabled;
         });
 
         rebuildCombinedStream();
         updateMicButton();
 
-        statusMsg.innerText = micEnabled
-            ? "Microphone is ON!"
-            : "Microphone is MUTED.";
+        statusMsg.innerText=micEnabled
+        ?"Microphone is ON!"
+        :"Microphone is MUTED.";
 
-    } catch (error) {
+    }catch(error){
 
         console.error(error);
-        alert("Please allow Microphone access in browser settings.");
+        alert("Please allow Microphone access.");
 
     }
 }
 
-// Stop Screen Share
 
-function stopScreenShare() {
+// START RECORDING
 
-    if (screenStream) {
-        screenStream.getTracks().forEach(track => track.stop());
-        screenStream = null;
+async function startRecording(){
+
+    if(!screenStream){
+        alert("Please Start Screen Share first!");
+        return;
     }
 
-    activeCalls.forEach(call => call.close());
-    activeCalls = [];
+    if(!window.MediaRecorder){
+        alert("Your browser does not support recording.");
+        return;
+    }
 
-    combinedStream = null;
+    try{
 
-    videoElement.srcObject = null;
-    stopBtn.disabled = true;
+        recordingChunks=[];
+        recordingBlob=null;
 
-    statusMsg.innerText = "Screen sharing stopped.";
+        if(recordingUrl){
+            URL.revokeObjectURL(recordingUrl);
+            recordingUrl=null;
+        }
+
+        downloadBtn.disabled=true;
+
+        // Mix screen audio and microphone audio
+        // into one recording audio track.
+
+        const audioTracks=[];
+
+        if(screenStream){
+            audioTracks.push(...screenStream.getAudioTracks());
+        }
+
+        if(micStream && micEnabled){
+            audioTracks.push(
+                ...micStream.getAudioTracks().filter(t=>t.enabled)
+            );
+        }
+
+        const recordingTracks=[
+            ...screenStream.getVideoTracks()
+        ];
+
+        if(audioTracks.length){
+
+            const AudioContextClass =
+                window.AudioContext || window.webkitAudioContext;
+
+            if(!AudioContextClass){
+                throw new Error("Audio recording is not supported.");
+            }
+
+            recordingAudioContext = new AudioContextClass();
+
+            await recordingAudioContext.resume();
+
+            const destination =
+                recordingAudioContext.createMediaStreamDestination();
+
+            audioTracks.forEach(track=>{
+
+                const source =
+                    recordingAudioContext.createMediaStreamSource(
+                        new MediaStream([track])
+                    );
+
+                source.connect(destination);
+            });
+
+            recordingTracks.push(
+                ...destination.stream.getAudioTracks()
+            );
+        }
+
+        const recordingStream =
+            new MediaStream(recordingTracks);
+
+        let options={};
+
+        if(MediaRecorder.isTypeSupported("video/webm;codecs=vp9,opus")){
+            options.mimeType="video/webm;codecs=vp9,opus";
+        }else if(MediaRecorder.isTypeSupported("video/webm;codecs=vp8,opus")){
+            options.mimeType="video/webm;codecs=vp8,opus";
+        }else if(MediaRecorder.isTypeSupported("video/webm")){
+            options.mimeType="video/webm";
+        }
+
+        mediaRecorder =
+            new MediaRecorder(recordingStream,options);
+
+        mediaRecorder.ondataavailable=event=>{
+
+            if(event.data && event.data.size>0){
+                recordingChunks.push(event.data);
+            }
+        };
+
+        mediaRecorder.onstop=async()=>{
+
+            recordingBlob=new Blob(recordingChunks,{
+                type:mediaRecorder.mimeType || "video/webm"
+            });
+
+            if(recordingAudioContext){
+                await recordingAudioContext.close().catch(()=>{});
+                recordingAudioContext=null;
+            }
+
+            if(recordingUrl){
+                URL.revokeObjectURL(recordingUrl);
+            }
+
+            recordingUrl=URL.createObjectURL(recordingBlob);
+
+            downloadBtn.disabled=false;
+
+            recordStatus.innerHTML =
+            "✓ Recording completed! Ready to download.";
+
+            startRecordBtn.disabled=false;
+            stopRecordBtn.disabled=true;
+        };
+
+        mediaRecorder.start(1000);
+
+        startRecordBtn.disabled=true;
+        stopRecordBtn.disabled=false;
+
+        recordStatus.innerHTML =
+        '<span class="record-dot recording"></span> RECORDING NOW';
+
+    }catch(error){
+
+        console.error("Recording error:",error);
+
+        recordStatus.innerText="Recording failed: "+error.message;
+
+        startRecordBtn.disabled=false;
+        stopRecordBtn.disabled=true;
+
+        if(recordingAudioContext){
+            await recordingAudioContext.close().catch(()=>{});
+            recordingAudioContext=null;
+        }
+    }
 }
 
-// Join Host
 
-function joinScreenShare() {
+// STOP RECORDING
 
-    const remoteId = document.getElementById("remote-id").value.trim();
+function stopRecording(){
 
-    if (!/^\d{6}$/.test(remoteId)) {
+    if(mediaRecorder &&
+       mediaRecorder.state==="recording"){
+
+        mediaRecorder.stop();
+
+        stopRecordBtn.disabled=true;
+
+        recordStatus.innerText="Processing video...";
+    }
+}
+
+
+// DOWNLOAD RECORDING
+
+function downloadRecording(){
+
+    if(!recordingBlob || !recordingUrl){
+        alert("No recording available!");
+        return;
+    }
+
+    const link=document.createElement("a");
+
+    link.href=recordingUrl;
+
+    link.download=
+    "eye-lk-recording-"+Date.now()+".webm";
+
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+
+}
+
+
+// STOP SCREEN SHARE
+
+function stopScreenShare(){
+
+    if(mediaRecorder && mediaRecorder.state==="recording"){
+        stopRecording();
+    }
+
+    if(screenStream){
+
+        screenStream.getTracks().forEach(track=>{
+            track.stop();
+        });
+
+        screenStream=null;
+    }
+
+    activeCalls.forEach(call=>call.close());
+    activeCalls=[];
+
+    combinedStream=null;
+
+    videoElement.srcObject=null;
+
+    stopBtn.disabled=true;
+    startRecordBtn.disabled=true;
+
+    statusMsg.innerText="Screen sharing stopped.";
+}
+
+
+// JOIN HOST
+
+function joinScreenShare(){
+
+    const remoteId =
+    document.getElementById("remote-id").value.trim();
+
+    if(!/^\d{6}$/.test(remoteId)){
         alert("Please enter the 6 digit Room ID.");
         return;
     }
 
-    if (!peer || !peer.open) {
+    if(!peer || !peer.open){
         alert("Please wait for connection.");
         return;
     }
 
-    if (remoteId === shortId) {
+    if(remoteId===shortId){
         alert("You cannot join your own room.");
         return;
     }
 
-    statusMsg.innerText = "Connecting to Host...";
+    statusMsg.innerText="Connecting to Host...";
 
-    const canvas = document.createElement("canvas");
-    const emptyStream = canvas.captureStream(1);
+    const canvas=document.createElement("canvas");
+    const emptyStream=canvas.captureStream(1);
 
-    const call = peer.call(
-        "vihan-ss-" + remoteId,
+    const call=peer.call(
+        "vihan-ss-"+remoteId,
         emptyStream
     );
 
-    if (!call) {
-        statusMsg.innerText = "Connection failed.";
+    if(!call){
+        statusMsg.innerText="Connection failed.";
         return;
     }
 
-    call.on("stream", remoteStream => {
+    call.on("stream",remoteStream=>{
 
-        videoElement.srcObject = remoteStream;
-        videoElement.muted = false;
+        videoElement.srcObject=remoteStream;
+        videoElement.muted=false;
 
-        videoElement.play().then(() => {
-            statusMsg.innerText =
+        videoElement.play().then(()=>{
+
+            statusMsg.innerText=
             "Connected! Screen and audio received.";
-        }).catch(() => {
-            statusMsg.innerText =
+
+        }).catch(()=>{
+
+            statusMsg.innerText=
             "Connected. Press Play to hear audio.";
+
         });
-
     });
 
-    call.on("close", () => {
-        videoElement.srcObject = null;
-        statusMsg.innerText = "Host disconnected.";
+    call.on("close",()=>{
+        videoElement.srcObject=null;
+        statusMsg.innerText="Host disconnected.";
     });
 
-    call.on("error", error => {
+    call.on("error",error=>{
         console.error(error);
-        statusMsg.innerText = "Connection failed.";
+        statusMsg.innerText="Connection failed.";
     });
 }
 
-// Enter key
+
+// Enter key to join
 
 document.getElementById("remote-id").addEventListener(
-    "keydown", event => {
-        if (event.key === "Enter") {
-            joinScreenShare();
-        }
+"keydown",event=>{
+    if(event.key==="Enter"){
+        joinScreenShare();
     }
-);
+});
 
 </script>
-
 </body>
 </html>
