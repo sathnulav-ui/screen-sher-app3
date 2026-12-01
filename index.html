@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -15,7 +14,7 @@ margin:0;
 min-height:100vh;
 font-family:'Segoe UI',Arial,sans-serif;
 color:white;
-background:#080f20;
+background:#060c1a;
 overflow-x:hidden;
 }
 
@@ -33,8 +32,9 @@ position:fixed;
 inset:0;
 z-index:-1;
 background:
-linear-gradient(180deg,rgba(5,12,29,.72),rgba(5,12,29,.91)),
-radial-gradient(circle at 50% 80%,rgba(37,99,235,.2),transparent 55%);
+linear-gradient(180deg,rgba(5,12,29,.72),rgba(5,12,29,.92)),
+radial-gradient(circle at 50% 20%,rgba(56,189,248,.16),transparent 50%),
+radial-gradient(circle at 50% 85%,rgba(37,99,235,.22),transparent 55%);
 pointer-events:none;
 }
 
@@ -43,72 +43,111 @@ min-height:100vh;
 display:flex;
 flex-direction:column;
 align-items:center;
-padding:40px 16px 20px;
+padding:36px 16px 20px;
 }
 
 .container{
 width:100%;
-max-width:950px;
+max-width:980px;
 padding:30px;
-background:rgba(17,30,54,.91);
+background:rgba(15,27,49,.9);
 border:1px solid rgba(56,189,248,.35);
-border-radius:18px;
-box-shadow:0 15px 60px rgba(0,0,0,.5),0 0 35px rgba(14,165,233,.12);
-backdrop-filter:blur(14px);
+border-radius:20px;
+box-shadow:0 20px 65px rgba(0,0,0,.55),0 0 40px rgba(56,189,248,.12);
+backdrop-filter:blur(16px);
 text-align:center;
 }
 
 h1{
 margin:0;
-font-size:30px;
+font-size:32px;
 color:#7dd3fc;
-text-shadow:0 0 18px rgba(56,189,248,.5);
+text-shadow:0 0 20px rgba(56,189,248,.55);
 }
 
 .subtitle{
-color:#a5b4fc;
-margin-top:9px;
+color:#93c5fd;
+margin-top:8px;
 font-size:14px;
 }
 
+.top-badges{
+display:flex;
+justify-content:center;
+align-items:center;
+gap:10px;
+flex-wrap:wrap;
+margin-top:18px;
+}
+
 .live-status{
-display:inline-block;
-margin-top:20px;
-padding:7px 17px;
+display:inline-flex;
+align-items:center;
+gap:7px;
+padding:7px 16px;
 border-radius:30px;
 background:rgba(22,163,74,.15);
 color:#4ade80;
-border:1px solid #16a34a;
+border:1px solid rgba(74,222,128,.45);
 font-size:12px;
+font-weight:bold;
 letter-spacing:1px;
 }
 
+.saver-badge{
+display:inline-flex;
+align-items:center;
+gap:6px;
+padding:7px 14px;
+border-radius:30px;
+background:rgba(56,189,248,.12);
+color:#7dd3fc;
+border:1px solid rgba(56,189,248,.35);
+font-size:12px;
+font-weight:bold;
+}
+
 #room-info{
-margin:22px 0;
+margin:22px 0 14px;
 font-size:17px;
 color:#cbd5e1;
+display:flex;
+justify-content:center;
+align-items:center;
+gap:10px;
+flex-wrap:wrap;
 }
 
 .id-badge{
 display:inline-block;
-background:#071225;
+background:#061124;
 border:1px solid #38bdf8;
-color:#7dd3fc;
-padding:9px 20px;
-border-radius:9px;
-font-size:25px;
+color:#38bdf8;
+padding:8px 20px;
+border-radius:10px;
+font-size:26px;
+font-weight:bold;
 letter-spacing:5px;
-margin-left:8px;
+box-shadow:0 0 16px rgba(56,189,248,.22);
+}
+
+.copy-btn{
+padding:9px 14px;
+font-size:13px;
+border-radius:8px;
+background:rgba(56,189,248,.16);
+border:1px solid rgba(56,189,248,.45);
+color:#e0f2fe;
 }
 
 #status-msg{
-background:rgba(5,12,29,.8);
-border:1px solid rgba(71,85,105,.6);
-padding:13px;
-border-radius:9px;
-color:#cbd5e1;
+background:rgba(5,12,29,.85);
+border:1px solid rgba(71,85,105,.65);
+padding:13px 16px;
+border-radius:10px;
+color:#e2e8f0;
 font-size:14px;
-margin:15px 0 22px;
+margin:14px 0 22px;
 }
 
 .controls{
@@ -117,89 +156,138 @@ justify-content:center;
 align-items:center;
 flex-wrap:wrap;
 gap:12px;
-margin:18px 0;
+margin:16px 0;
 }
 
 button{
-border:1px solid rgba(125,211,252,.3);
-padding:13px 19px;
-border-radius:9px;
+border:1px solid rgba(125,211,252,.32);
+padding:12px 18px;
+border-radius:10px;
 background:linear-gradient(135deg,#0284c7,#2563eb);
 color:white;
 font-size:14px;
 font-weight:bold;
 cursor:pointer;
-transition:.25s;
+transition:.22s;
 }
 
-button:hover{
-transform:translateY(-3px);
-box-shadow:0 5px 20px rgba(56,189,248,.35);
+button:hover:not(:disabled){
+transform:translateY(-2px);
+box-shadow:0 6px 20px rgba(56,189,248,.32);
 }
 
 button:disabled{
-opacity:.4;
+opacity:.42;
 cursor:not-allowed;
 transform:none;
 }
 
-.mic-on{background:linear-gradient(135deg,#16a34a,#059669)}
-.mic-off{background:linear-gradient(135deg,#dc2626,#991b1b)}
-.stop-btn{background:linear-gradient(135deg,#dc2626,#991b1b)}
-.record-btn{background:linear-gradient(135deg,#e11d48,#9f1239)}
-.record-stop{background:linear-gradient(135deg,#dc2626,#991b1b)}
-.download-btn{background:linear-gradient(135deg,#059669,#047857)}
+.mic-on,.cam-on,.saver-active{
+background:linear-gradient(135deg,#16a34a,#059669);
+border-color:rgba(74,222,128,.5);
+}
+
+.mic-off,.cam-off,.stop-btn,.record-btn,.record-stop{
+background:linear-gradient(135deg,#dc2626,#991b1b);
+border-color:rgba(248,113,113,.45);
+}
+
+.saver-off{
+background:linear-gradient(135deg,#0f172a,#1e293b);
+border-color:rgba(56,189,248,.45);
+color:#7dd3fc;
+}
+
+.download-btn{
+background:linear-gradient(135deg,#059669,#047857);
+}
 
 input{
-padding:13px;
-width:145px;
-border-radius:9px;
+padding:12px 14px;
+width:165px;
+border-radius:10px;
 border:1px solid #38bdf8;
-background:#071225;
+background:#061124;
 color:white;
 font-size:18px;
+font-weight:bold;
 text-align:center;
-letter-spacing:3px;
+letter-spacing:4px;
 outline:none;
 }
 
 input:focus{
-box-shadow:0 0 15px rgba(56,189,248,.3);
-}
-
-.video-box{
-margin-top:25px;
-padding:10px;
-background:rgba(2,6,23,.7);
-border:1px solid rgba(56,189,248,.4);
-border-radius:13px;
-}
-
-video{
-width:100%;
-max-height:480px;
-background:#000;
-border-radius:8px;
-display:block;
+box-shadow:0 0 16px rgba(56,189,248,.35);
 }
 
 .section-title{
 color:#7dd3fc;
-margin-top:25px;
+margin-top:24px;
+margin-bottom:10px;
+}
+
+.video-box{
+position:relative;
+margin-top:22px;
+padding:10px;
+background:rgba(2,6,23,.8);
+border:1px solid rgba(56,189,248,.4);
+border-radius:14px;
+overflow:hidden;
+}
+
+video{
+width:100%;
+max-height:490px;
+background:#000;
+border-radius:9px;
+display:block;
+}
+
+.cam-pip{
+position:absolute;
+right:22px;
+bottom:22px;
+width:190px;
+aspect-ratio:16/10;
+border-radius:10px;
+border:2px solid #38bdf8;
+box-shadow:0 8px 25px rgba(0,0,0,.65);
+object-fit:cover;
+display:none;
+z-index:5;
+background:#020617;
+}
+
+.cam-pip.active{
+display:block;
+}
+
+.data-note{
+margin-top:14px;
+padding:12px 15px;
+border-radius:10px;
+background:rgba(14,165,233,.08);
+border:1px dashed rgba(56,189,248,.35);
+color:#bae6fd;
+font-size:12.5px;
+line-height:1.5;
+text-align:left;
 }
 
 .record-panel{
-margin-top:25px;
-padding:20px;
-border:1px solid rgba(244,63,94,.4);
-background:rgba(30,10,30,.35);
-border-radius:13px;
+margin-top:26px;
+padding:22px;
+border:1px solid rgba(244,63,94,.42);
+background:rgba(30,10,30,.36);
+border-radius:14px;
 }
 
 .record-status{
 color:#fda4af;
 font-size:14px;
 margin:12px;
+font-weight:600;
 }
 
 .record-dot{
@@ -221,7 +309,7 @@ animation:pulse 1s infinite;
 
 .footer{
 margin-top:auto;
-padding-top:45px;
+padding-top:42px;
 text-align:center;
 color:#94a3b8;
 font-size:13px;
@@ -235,18 +323,19 @@ text-shadow:0 0 15px rgba(56,189,248,.5);
 }
 
 .footer-line{
-width:100px;
+width:110px;
 height:2px;
 background:linear-gradient(90deg,transparent,#38bdf8,transparent);
 margin:12px auto;
 }
 
 @media(max-width:600px){
-.page{padding:20px 12px}
-.container{padding:20px 14px}
+.page{padding:18px 10px}
+.container{padding:18px 13px}
 h1{font-size:23px}
 button{width:100%}
 input{width:100%}
+.cam-pip{width:120px;right:16px;bottom:16px}
 .controls>div{
 width:100%;
 display:flex;
@@ -258,8 +347,6 @@ gap:10px;
 </head>
 
 <body>
-
-<!-- TECHNOLOGY BACKGROUND -->
 
 <svg class="bg-art" viewBox="0 0 1600 900"
 preserveAspectRatio="xMidYMid slice"
@@ -316,10 +403,13 @@ xmlns="http://www.w3.org/2000/svg">
 <h1>🎥 Live Screen Share</h1>
 
 <div class="subtitle">
-Professional Screen Sharing & Microphone System
+Professional Screen Sharing, Camera & Microphone System
 </div>
 
+<div class="top-badges">
 <div class="live-status">● LIVE SYSTEM READY</div>
+<div id="saver-badge" class="saver-badge">⚡ Quality: Standard</div>
+</div>
 
 <div id="room-info">Generating Room ID...</div>
 
@@ -336,14 +426,28 @@ onclick="stopScreenShare()" disabled>
 ⏹ Stop Share
 </button>
 
+<button id="cam-btn" class="cam-off"
+onclick="toggleCamera()">
+📷 Camera: OFF
+</button>
+
 <button id="mic-btn" class="mic-off"
 onclick="toggleMic()">
 🎤 Mic: OFF
 </button>
 
+<button id="saver-btn" class="saver-off"
+onclick="toggleDataSaver()">
+📉 Data Saver: OFF
+</button>
+
 </div>
 
-<hr style="border-color:#334155;margin:28px 0">
+<div class="data-note">
+<strong>Data Plan Note:</strong> WebRTC video/audio streams cannot bypass carrier data billing (zero-rating is controlled only by your mobile network provider). Turning on <strong>Data Saver</strong> lowers frame rate/resolution to reduce data usage.
+</div>
+
+<hr style="border-color:#334155;margin:26px 0">
 
 <h3 class="section-title">🔗 Join Screen Share</h3>
 
@@ -364,9 +468,9 @@ Join & View
 <div class="video-box">
 <video id="screen-video"
 autoplay playsinline controls></video>
+<video id="cam-preview"
+class="cam-pip" autoplay playsinline muted></video>
 </div>
-
-<!-- RECORDING PANEL -->
 
 <div class="record-panel">
 
@@ -428,9 +532,13 @@ Recording format: WebM
 <script>
 
 const videoElement = document.getElementById("screen-video");
+const camPreview = document.getElementById("cam-preview");
 const roomInfo = document.getElementById("room-info");
 const statusMsg = document.getElementById("status-msg");
 const micBtn = document.getElementById("mic-btn");
+const camBtn = document.getElementById("cam-btn");
+const saverBtn = document.getElementById("saver-btn");
+const saverBadge = document.getElementById("saver-badge");
 const stopBtn = document.getElementById("stop-btn");
 
 const recordStatus = document.getElementById("record-status");
@@ -442,9 +550,13 @@ let peer = null;
 let shortId = null;
 
 let screenStream = null;
+let camStream = null;
 let micStream = null;
 let combinedStream = null;
+
+let camEnabled = false;
 let micEnabled = false;
+let dataSaverEnabled = false;
 let activeCalls = [];
 
 let mediaRecorder = null;
@@ -453,44 +565,44 @@ let recordingBlob = null;
 let recordingUrl = null;
 let recordingAudioContext = null;
 
-
-// Generate Room ID
-
 function generateShortId(){
     return Math.floor(100000 + Math.random()*900000).toString();
 }
 
-
-// Initialize PeerJS
+function copyRoomId(){
+    if(!shortId) return;
+    navigator.clipboard.writeText(shortId).then(()=>{
+        statusMsg.innerText = "Copied Room ID: " + shortId;
+    }).catch(()=>{
+        statusMsg.innerText = "Room ID: " + shortId;
+    });
+}
 
 function initPeer(){
-
     shortId = generateShortId();
-
     peer = new Peer("vihan-ss-" + shortId);
 
     peer.on("open",()=>{
         roomInfo.innerHTML =
-        'Your Room ID: <span class="id-badge">'+
-        shortId+'</span>';
+        '<span>Your Room ID:</span> <span class="id-badge">' +
+        shortId +
+        '</span> <button type="button" class="copy-btn" onclick="copyRoomId()">📋 Copy ID</button>';
 
-        statusMsg.innerText = "Ready! Start Screen Share.";
+        statusMsg.innerText = "Ready! Start Screen Share or turn on Camera.";
     });
 
     peer.on("call",call=>{
-
-        if(!screenStream || !combinedStream){
-            statusMsg.innerText = "Please start Screen Share first.";
+        const streamToSend = combinedStream || camStream || screenStream;
+        if(!streamToSend){
+            statusMsg.innerText = "Someone tried to join. Start Screen Share or Camera first.";
             call.close();
             return;
         }
 
-        call.answer(combinedStream);
-
+        call.answer(streamToSend);
         activeCalls.push(call);
 
-        statusMsg.innerText =
-        "Viewer connected! Sending screen and audio.";
+        statusMsg.innerText = "Viewer connected! Sending live stream.";
 
         call.on("close",()=>{
             activeCalls = activeCalls.filter(c=>c!==call);
@@ -498,30 +610,26 @@ function initPeer(){
     });
 
     peer.on("error",err=>{
-
         console.error(err);
-
         if(err.type==="unavailable-id"){
             peer.destroy();
             initPeer();
         }else{
-            statusMsg.innerText = "Connection Error: "+err.type;
+            statusMsg.innerText = "Connection Error: " + err.type;
         }
     });
 }
 
 initPeer();
 
-
-// Rebuild Screen + Mic Stream
-
 function rebuildCombinedStream(){
-
-    const tracks=[];
+    const tracks = [];
 
     if(screenStream){
         tracks.push(...screenStream.getVideoTracks());
         tracks.push(...screenStream.getAudioTracks());
+    }else if(camStream && camEnabled){
+        tracks.push(...camStream.getVideoTracks());
     }
 
     if(micStream){
@@ -531,11 +639,7 @@ function rebuildCombinedStream(){
     combinedStream = new MediaStream(tracks);
 }
 
-
-// Microphone Button
-
 function updateMicButton(){
-
     micBtn.innerText = micEnabled
     ? "🎤 Mic: ON (Mute)"
     : "🎤 Mic: OFF (Unmute)";
@@ -545,25 +649,89 @@ function updateMicButton(){
     : "mic-off";
 }
 
+function updateCamButton(){
+    camBtn.innerText = camEnabled
+    ? "📷 Camera: ON"
+    : "📷 Camera: OFF";
 
-// Start Screen Share
+    camBtn.className = camEnabled
+    ? "cam-on"
+    : "cam-off";
+}
+
+function updateDataSaverUI(){
+    if(dataSaverEnabled){
+        saverBtn.innerText = "📉 Data Saver: ON";
+        saverBtn.className = "saver-active";
+        saverBadge.innerText = "📉 Data Saver Mode (Low Data)";
+    }else{
+        saverBtn.innerText = "📉 Data Saver: OFF";
+        saverBtn.className = "saver-off";
+        saverBadge.innerText = "⚡ Quality: Standard";
+    }
+}
+
+async function applyBandwidthConstraints(){
+    const videoConstraints = dataSaverEnabled
+        ? { width: { ideal: 854, max: 1280 }, height: { ideal: 480, max: 720 }, frameRate: { ideal: 15, max: 20 } }
+        : { width: { ideal: 1920 }, height: { ideal: 1080 }, frameRate: { ideal: 30 } };
+
+    if(screenStream){
+        const vTrack = screenStream.getVideoTracks()[0];
+        if(vTrack && vTrack.applyConstraints){
+            await vTrack.applyConstraints(videoConstraints).catch(()=>{});
+        }
+    }
+
+    if(camStream){
+        const cTrack = camStream.getVideoTracks()[0];
+        if(cTrack && cTrack.applyConstraints){
+            const camConstraints = dataSaverEnabled
+                ? { width: { ideal: 320, max: 640 }, height: { ideal: 240, max: 480 }, frameRate: { ideal: 15, max: 20 } }
+                : { width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30 } };
+            await cTrack.applyConstraints(camConstraints).catch(()=>{});
+        }
+    }
+
+    activeCalls.forEach(call=>{
+        if(!call.peerConnection) return;
+        call.peerConnection.getSenders().forEach(sender=>{
+            if(sender.track && sender.track.kind === "video" && sender.getParameters){
+                const params = sender.getParameters();
+                if(!params.encodings || !params.encodings.length){
+                    params.encodings = [{}];
+                }
+                params.encodings[0].maxBitrate = dataSaverEnabled ? 350000 : 2500000;
+                params.encodings[0].scaleResolutionDownBy = dataSaverEnabled ? 1.5 : 1.0;
+                sender.setParameters(params).catch(()=>{});
+            }
+        });
+    });
+}
+
+async function toggleDataSaver(){
+    dataSaverEnabled = !dataSaverEnabled;
+    updateDataSaverUI();
+    await applyBandwidthConstraints();
+    statusMsg.innerText = dataSaverEnabled
+        ? "Data Saver ON: Lowering video bitrate & frame rate to save data."
+        : "Data Saver OFF: Standard video quality restored.";
+}
 
 async function startScreenShare(){
-
     try{
+        const displayVideo = dataSaverEnabled
+            ? { cursor:"always", width:{ ideal:1280 }, height:{ ideal:720 }, frameRate:{ ideal:15, max:20 } }
+            : { cursor:"always", frameRate:{ ideal:30 } };
 
-        screenStream =
-        await navigator.mediaDevices.getDisplayMedia({
-            video:{cursor:"always"},
-            audio:true
+        screenStream = await navigator.mediaDevices.getDisplayMedia({
+            video: displayVideo,
+            audio: true
         });
 
         if(!micStream){
-
             try{
-
-                micStream =
-                await navigator.mediaDevices.getUserMedia({
+                micStream = await navigator.mediaDevices.getUserMedia({
                     audio:{
                         echoCancellation:true,
                         noiseSuppression:true,
@@ -571,59 +739,93 @@ async function startScreenShare(){
                     },
                     video:false
                 });
-
-                micEnabled=true;
-
+                micEnabled = true;
             }catch(error){
-
                 console.error("Mic Error:",error);
-                micEnabled=false;
-
-                alert("Please allow Microphone permission.");
-
+                micEnabled = false;
             }
         }
 
         if(micStream){
             micStream.getAudioTracks().forEach(track=>{
-                track.enabled=micEnabled;
+                track.enabled = micEnabled;
             });
         }
 
         updateMicButton();
         rebuildCombinedStream();
+        await applyBandwidthConstraints();
 
-        videoElement.srcObject=screenStream;
-        videoElement.muted=true;
+        videoElement.srcObject = screenStream;
+        videoElement.muted = true;
 
-        stopBtn.disabled=false;
-        startRecordBtn.disabled=false;
+        stopBtn.disabled = false;
+        startRecordBtn.disabled = false;
 
-        statusMsg.innerText="Screen Share Active!";
+        statusMsg.innerText = "Screen Share Active!";
 
         screenStream.getVideoTracks()[0].addEventListener(
             "ended",stopScreenShare,{once:true}
         );
 
     }catch(error){
-
         console.error(error);
-        statusMsg.innerText="Screen sharing cancelled.";
-
+        statusMsg.innerText = "Screen sharing cancelled.";
     }
 }
 
+async function toggleCamera(){
+    try{
+        if(!camEnabled){
+            const camVideo = dataSaverEnabled
+                ? { width:{ ideal:480 }, height:{ ideal:360 }, frameRate:{ ideal:15, max:20 }, facingMode:"user" }
+                : { width:{ ideal:1280 }, height:{ ideal:720 }, frameRate:{ ideal:30 }, facingMode:"user" };
 
-// Microphone ON / OFF
+            camStream = await navigator.mediaDevices.getUserMedia({
+                video: camVideo,
+                audio: false
+            });
+
+            camEnabled = true;
+            camPreview.srcObject = camStream;
+            camPreview.classList.add("active");
+
+            if(!screenStream){
+                videoElement.srcObject = camStream;
+                videoElement.muted = true;
+            }
+
+            rebuildCombinedStream();
+            await applyBandwidthConstraints();
+            updateCamButton();
+            statusMsg.innerText = "Camera is ON!";
+        }else{
+            if(camStream){
+                camStream.getTracks().forEach(t=>t.stop());
+                camStream = null;
+            }
+            camEnabled = false;
+            camPreview.srcObject = null;
+            camPreview.classList.remove("active");
+
+            if(!screenStream){
+                videoElement.srcObject = null;
+            }
+
+            rebuildCombinedStream();
+            updateCamButton();
+            statusMsg.innerText = "Camera is OFF.";
+        }
+    }catch(error){
+        console.error("Camera Error:",error);
+        alert("Camera access දෙන්න බැරි වුණා! Browser permission check කරන්න.");
+    }
+}
 
 async function toggleMic(){
-
     try{
-
         if(!micStream){
-
-            micStream =
-            await navigator.mediaDevices.getUserMedia({
+            micStream = await navigator.mediaDevices.getUserMedia({
                 audio:{
                     echoCancellation:true,
                     noiseSuppression:true,
@@ -633,42 +835,35 @@ async function toggleMic(){
             });
 
             if(activeCalls.length){
-
                 activeCalls.forEach(call=>call.close());
-                activeCalls=[];
-
+                activeCalls = [];
                 alert("Please ask Viewer to Join again.");
             }
         }
 
-        micEnabled=!micEnabled;
+        micEnabled = !micEnabled;
 
         micStream.getAudioTracks().forEach(track=>{
-            track.enabled=micEnabled;
+            track.enabled = micEnabled;
         });
 
         rebuildCombinedStream();
         updateMicButton();
 
-        statusMsg.innerText=micEnabled
-        ?"Microphone is ON!"
-        :"Microphone is MUTED.";
+        statusMsg.innerText = micEnabled
+        ? "Microphone is ON!"
+        : "Microphone is MUTED.";
 
     }catch(error){
-
         console.error(error);
         alert("Please allow Microphone access.");
-
     }
 }
 
-
-// START RECORDING
-
 async function startRecording(){
-
-    if(!screenStream){
-        alert("Please Start Screen Share first!");
+    const sourceVideoStream = screenStream || camStream;
+    if(!sourceVideoStream){
+        alert("Please Start Screen Share or Camera first!");
         return;
     }
 
@@ -678,38 +873,31 @@ async function startRecording(){
     }
 
     try{
-
-        recordingChunks=[];
-        recordingBlob=null;
+        recordingChunks = [];
+        recordingBlob = null;
 
         if(recordingUrl){
             URL.revokeObjectURL(recordingUrl);
-            recordingUrl=null;
+            recordingUrl = null;
         }
 
-        downloadBtn.disabled=true;
+        downloadBtn.disabled = true;
 
-        // Mix screen audio and microphone audio
-        // into one recording audio track.
-
-        const audioTracks=[];
-
+        const audioTracks = [];
         if(screenStream){
             audioTracks.push(...screenStream.getAudioTracks());
         }
-
         if(micStream && micEnabled){
             audioTracks.push(
                 ...micStream.getAudioTracks().filter(t=>t.enabled)
             );
         }
 
-        const recordingTracks=[
-            ...screenStream.getVideoTracks()
+        const recordingTracks = [
+            ...sourceVideoStream.getVideoTracks()
         ];
 
         if(audioTracks.length){
-
             const AudioContextClass =
                 window.AudioContext || window.webkitAudioContext;
 
@@ -718,19 +906,16 @@ async function startRecording(){
             }
 
             recordingAudioContext = new AudioContextClass();
-
             await recordingAudioContext.resume();
 
             const destination =
                 recordingAudioContext.createMediaStreamDestination();
 
             audioTracks.forEach(track=>{
-
                 const source =
                     recordingAudioContext.createMediaStreamSource(
                         new MediaStream([track])
                     );
-
                 source.connect(destination);
             });
 
@@ -739,156 +924,118 @@ async function startRecording(){
             );
         }
 
-        const recordingStream =
-            new MediaStream(recordingTracks);
+        const recordingStream = new MediaStream(recordingTracks);
 
-        let options={};
-
+        let options = {};
         if(MediaRecorder.isTypeSupported("video/webm;codecs=vp9,opus")){
-            options.mimeType="video/webm;codecs=vp9,opus";
+            options.mimeType = "video/webm;codecs=vp9,opus";
         }else if(MediaRecorder.isTypeSupported("video/webm;codecs=vp8,opus")){
-            options.mimeType="video/webm;codecs=vp8,opus";
+            options.mimeType = "video/webm;codecs=vp8,opus";
         }else if(MediaRecorder.isTypeSupported("video/webm")){
-            options.mimeType="video/webm";
+            options.mimeType = "video/webm";
         }
 
-        mediaRecorder =
-            new MediaRecorder(recordingStream,options);
+        mediaRecorder = new MediaRecorder(recordingStream,options);
 
-        mediaRecorder.ondataavailable=event=>{
-
+        mediaRecorder.ondataavailable = event=>{
             if(event.data && event.data.size>0){
                 recordingChunks.push(event.data);
             }
         };
 
-        mediaRecorder.onstop=async()=>{
-
-            recordingBlob=new Blob(recordingChunks,{
+        mediaRecorder.onstop = async()=>{
+            recordingBlob = new Blob(recordingChunks,{
                 type:mediaRecorder.mimeType || "video/webm"
             });
 
             if(recordingAudioContext){
                 await recordingAudioContext.close().catch(()=>{});
-                recordingAudioContext=null;
+                recordingAudioContext = null;
             }
 
             if(recordingUrl){
                 URL.revokeObjectURL(recordingUrl);
             }
 
-            recordingUrl=URL.createObjectURL(recordingBlob);
-
-            downloadBtn.disabled=false;
+            recordingUrl = URL.createObjectURL(recordingBlob);
+            downloadBtn.disabled = false;
 
             recordStatus.innerHTML =
             "✓ Recording completed! Ready to download.";
 
-            startRecordBtn.disabled=false;
-            stopRecordBtn.disabled=true;
+            startRecordBtn.disabled = false;
+            stopRecordBtn.disabled = true;
         };
 
         mediaRecorder.start(1000);
 
-        startRecordBtn.disabled=true;
-        stopRecordBtn.disabled=false;
+        startRecordBtn.disabled = true;
+        stopRecordBtn.disabled = false;
 
         recordStatus.innerHTML =
         '<span class="record-dot recording"></span> RECORDING NOW';
 
     }catch(error){
-
         console.error("Recording error:",error);
-
-        recordStatus.innerText="Recording failed: "+error.message;
-
-        startRecordBtn.disabled=false;
-        stopRecordBtn.disabled=true;
+        recordStatus.innerText = "Recording failed: " + error.message;
+        startRecordBtn.disabled = false;
+        stopRecordBtn.disabled = true;
 
         if(recordingAudioContext){
             await recordingAudioContext.close().catch(()=>{});
-            recordingAudioContext=null;
+            recordingAudioContext = null;
         }
     }
 }
 
-
-// STOP RECORDING
-
 function stopRecording(){
-
-    if(mediaRecorder &&
-       mediaRecorder.state==="recording"){
-
+    if(mediaRecorder && mediaRecorder.state==="recording"){
         mediaRecorder.stop();
-
-        stopRecordBtn.disabled=true;
-
-        recordStatus.innerText="Processing video...";
+        stopRecordBtn.disabled = true;
+        recordStatus.innerText = "Processing video...";
     }
 }
 
-
-// DOWNLOAD RECORDING
-
 function downloadRecording(){
-
     if(!recordingBlob || !recordingUrl){
         alert("No recording available!");
         return;
     }
 
-    const link=document.createElement("a");
-
-    link.href=recordingUrl;
-
-    link.download=
-    "eye-lk-recording-"+Date.now()+".webm";
-
+    const link = document.createElement("a");
+    link.href = recordingUrl;
+    link.download = "eye-lk-recording-" + Date.now() + ".webm";
     document.body.appendChild(link);
     link.click();
     link.remove();
-
 }
 
-
-// STOP SCREEN SHARE
-
 function stopScreenShare(){
-
     if(mediaRecorder && mediaRecorder.state==="recording"){
         stopRecording();
     }
 
     if(screenStream){
-
         screenStream.getTracks().forEach(track=>{
             track.stop();
         });
-
-        screenStream=null;
+        screenStream = null;
     }
 
     activeCalls.forEach(call=>call.close());
-    activeCalls=[];
+    activeCalls = [];
 
-    combinedStream=null;
+    rebuildCombinedStream();
+    videoElement.srcObject = (camEnabled && camStream) ? camStream : null;
 
-    videoElement.srcObject=null;
+    stopBtn.disabled = true;
+    startRecordBtn.disabled = !(camEnabled && camStream);
 
-    stopBtn.disabled=true;
-    startRecordBtn.disabled=true;
-
-    statusMsg.innerText="Screen sharing stopped.";
+    statusMsg.innerText = "Screen sharing stopped.";
 }
 
-
-// JOIN HOST
-
 function joinScreenShare(){
-
-    const remoteId =
-    document.getElementById("remote-id").value.trim();
+    const remoteId = document.getElementById("remote-id").value.trim();
 
     if(!/^\d{6}$/.test(remoteId)){
         alert("Please enter the 6 digit Room ID.");
@@ -905,52 +1052,39 @@ function joinScreenShare(){
         return;
     }
 
-    statusMsg.innerText="Connecting to Host...";
+    statusMsg.innerText = "Connecting to Host...";
 
-    const canvas=document.createElement("canvas");
-    const emptyStream=canvas.captureStream(1);
+    const canvas = document.createElement("canvas");
+    const emptyStream = canvas.captureStream(1);
 
-    const call=peer.call(
-        "vihan-ss-"+remoteId,
-        emptyStream
-    );
+    const call = peer.call("vihan-ss-" + remoteId, emptyStream);
 
     if(!call){
-        statusMsg.innerText="Connection failed.";
+        statusMsg.innerText = "Connection failed.";
         return;
     }
 
     call.on("stream",remoteStream=>{
-
-        videoElement.srcObject=remoteStream;
-        videoElement.muted=false;
+        videoElement.srcObject = remoteStream;
+        videoElement.muted = false;
 
         videoElement.play().then(()=>{
-
-            statusMsg.innerText=
-            "Connected! Screen and audio received.";
-
+            statusMsg.innerText = "Connected! Screen and audio received.";
         }).catch(()=>{
-
-            statusMsg.innerText=
-            "Connected. Press Play to hear audio.";
-
+            statusMsg.innerText = "Connected. Press Play to hear audio.";
         });
     });
 
     call.on("close",()=>{
-        videoElement.srcObject=null;
-        statusMsg.innerText="Host disconnected.";
+        videoElement.srcObject = null;
+        statusMsg.innerText = "Host disconnected.";
     });
 
     call.on("error",error=>{
         console.error(error);
-        statusMsg.innerText="Connection failed.";
+        statusMsg.innerText = "Connection failed.";
     });
 }
-
-
-// Enter key to join
 
 document.getElementById("remote-id").addEventListener(
 "keydown",event=>{
