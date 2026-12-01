@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simple Screen Share + Mic</title>
+    <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #0b1120;
+            color: #ffffff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            margin: 0;
+        }
+        .container {
+            max-width: 900px;
+            width: 100%;
+            background: #1e293b;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(56, 189, 248, 0.15);
+            text-align: center;
+        }
+        h2 { color: #38bdf8; margin-top: 0; }
+        .controls {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+            align-items: center;
+        }
+        button {
+            background-color: #0284c7;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: bold;
+            transition: 0.2s;
+        }
+        button:hover { background-color: #0369a1; }
+        
+        /* Mic Button Styles */
+        button.mic-off {
+            background-color: #475569;
+        }
+        button.mic-off:hover {
+            background-color: #334155;
+        }
+        button.mic-on {
+            background-color: #16a34a;
+            box-shadow: 0 0 12px rgba(22, 163, 74, 0.5);
+        }
+        button.mic-on:hover {
+            background-color: #15803d;
+        }
+
+        input {
+            padding: 11px;
+            border-radius: 8px;
+            border: 1px solid #475569;
+            background: #0f172a;
+            color: white;
+            font-size: 18px;
+            width: 140px;
+            text-align: center;
+            letter-spacing: 3px;
+            font-weight: bold;
+        }
+        #room-info {
+            margin: 15px 0;
+            font-size: 20px;
+            color: #34d399;
+            font-weight: bold;
+        }
+        #status-text {
+            font-size: 14px;
+            color: #94a3b8;
+            margin-bottom: 12px;
+        }
+        .id-badge {
+            background: #0f172a;
+            color: #38bdf8;
+            padding: 6px 16px;
+            border-radius: 8px;
+            border: 1px solid #38bdf8;
+            font-size: 26px;
+            letter-spacing: 4px;
+            margin-left: 8px;
+        }
+        video {
+            width: 100%;
+            max-height: 500px;
+            background: #000;
+            border-radius: 8px;
+            border: 2px solid #38bdf8;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Live Screen Share + Voice</h2>
+    
+    <div id="room-info">Generating short ID...</div>
+    <div id="status-text">Mic Status: OFF (Muted)</div>
+
+    <div class="controls">
+        <!-- Host: Screen Share කරන්න -->
+        <button onclick="startScreenShare()">Start Screen Share</button>
+
+        <!-- Host: Mic On / Off Button -->
+        <button id="mic-btn" class="mic-off" onclick="toggleMic()">🎤 Mic: OFF</button>
+        
+        <!-- Viewer: ඉලක්කම් 4ක ID එක ගහලා Join වෙන්න -->
+        <div>
+            <input type="text" id="remote-id" maxlength="6" placeholder="1234">
+            <button onclick="joinScreenShare()">Join & View</button>
+        </div>
+    </div>
+
+    <video id="screen-video" autoplay playsinline controls></video>
+</div>
+
+<script>
+    const videoElement = document.getElementById('screen-video');
+    const roomInfo = document.getElementById('room-info');
+    const statusText = document.getElementById('status-text');
+    const micBtn = document.getElementById('mic-btn');
+
+    let peer = null;
+    let screenStream = null;
+    let micStream = null;
+    let combinedStream = null;
+    let isMicOn = false;
+    let activeCalls = [];
+
+    function generateShortId() {
+        return Math.floor(1000 + Math.random() * 9000).toString();
+    }
+
+    function initPeer() {
+        const shortId = generateShortId();
+        peer = new Peer('vihan-ss-' + shortId);
+
+        peer.on('open', () => {
+            roomInfo.innerHTML = `Your Room ID: <span class="id-badge">${shortId}</span>`;
+        });
+
+        peer.on('error', (err) => {
+            if (err.type === 'unavailable-id') {
+                peer.destroy();
+                initPeer();
+            } else {
+                console.error(err);
+                alert("Connection Error: " + err.type);
+            }
+        });
+
+        // කවුරුහරි Join වෙන්න Call කළොත් Stream එක යැවීම
+        peer.on('call', (call) => {
+            const streamToSend = getOutgoingStream();
+            if (streamToSend) {
+                call.answer(streamToSend);
+                activeCalls.push(call);
+            } else {
+                alert("කෙනෙක් Join වෙන්න හදනවා! කරුණාකර මුලින්ම 'Start Screen Share' ඔබන්න.");
+            }
+        });
+    }
+
+    initPeer();
+
+    // Screen + Mic tracks එකතු කරලා Stream එකක් සෑදීම
+    function buildCombinedStream() {
+        const tracks = [];
+
+        if (screenStream) {
+            tracks.push(...screenStream.getVideoTracks());
+            // Screen audio තියෙනවා නම් එකතු කරන්න
+            tracks.push(...screenStream.getAudioTracks());
+        }
+
+        if (micStream && isMicOn) {
+            tracks.push(...micStream.getAudioTracks());
+        }
+
+        if (tracks.length === 0) return null;
+        return new MediaStream(tracks);
+    }
+
+    // දැනට යවන්න සූදානම් Stream එක ලබා ගැනීම
+    function getOutgoingStream() {
+        combinedStream = buildCombinedStream();
+        return combinedStream;
+    }
+
+    // දැනටමත් Join වෙලා ඉන්න Viewers ලට අලුත් Mic/Screen tracks update කිරීම
+    function updateActiveCallsStream() {
+        const newStream = getOutgoingStream();
+        if (!newStream) return;
+
+        activeCalls.forEach(call => {
+            if (call.peerConnection) {
+                const senders = call.peerConnection.getSenders();
+                const newAudioTrack = newStream.getAudioTracks()[0] || null;
+                const audioSender = senders.find(s => s.track && s.track.kind === 'audio');
+
+                if (audioSender && newAudioTrack) {
+                    audioSender.replaceTrack(newAudioTrack);
+                } else if (newAudioTrack && !audioSender) {
+                    call.peerConnection.addTrack(newAudioTrack, newStream);
+                }
+            }
+        });
+    }
+
+    // 1. Host: Screen Share පටන් ගැනීම
+    async function startScreenShare() {
+        try {
+            screenStream = await navigator.mediaDevices.getDisplayMedia({
+                video: { cursor: "always" },
+                audio: true
+            });
+
+            videoElement.srcObject = buildCombinedStream() || screenStream;
+            videoElement.muted = true; // Host ට තමන්ගේම හඬ Echo වෙන එක නවත්වන්න
+
+            updateActiveCallsStream();
+        } catch (err) {
+            console.error("Screen share cancelled:", err);
+        }
+    }
+
+    // 2. Host: Mic On / Off කිරීම
+    async function toggleMic() {
+        if (!isMicOn) {
+            try {
+                if (!micStream) {
+                    micStream = await navigator.mediaDevices.getUserMedia({
+                        audio: {
+                            echoCancellation: true,
+                            noiseSuppression: true
+                        },
+                        video: false
+                    });
+                } else {
+                    micStream.getAudioTracks().forEach(track => track.enabled = true);
+                }
+
+                isMicOn = true;
+                micBtn.textContent = "🎤 Mic: ON";
+                micBtn.className = "mic-on";
+                statusText.textContent = "Mic Status: ON (Speaking...)";
+                statusText.style.color = "#4ade80";
+
+                updateActiveCallsStream();
+            } catch (err) {
+                console.error("Mic permission error:", err);
+                alert("Microphone access ලබා දෙන්න බැරි වුණා. Browser permission check කරන්න.");
+            }
+        } else {
+            // Mic Off (Mute) කිරීම
+            if (micStream) {
+                micStream.getAudioTracks().forEach(track => track.enabled = false);
+            }
+            isMicOn = false;
+            micBtn.textContent = "🎤 Mic: OFF";
+            micBtn.className = "mic-off";
+            statusText.textContent = "Mic Status: OFF (Muted)";
+            statusText.style.color = "#94a3b8";
+        }
+    }
+
+    // 3. Viewer: ඉලක්කම් 4 ගහලා Join වීම
+    function joinScreenShare() {
+        const shortRemoteId = document.getElementById('remote-id').value.trim();
+        if (!shortRemoteId) {
+            alert("කරුණාකර Host ගේ ඉලක්කම් 4ක ID එක ඇතුළත් කරන්න!");
+            return;
+        }
+
+        const call = peer.call('vihan-ss-' + shortRemoteId, createEmptyStream());
+
+        call.on('stream', (remoteStream) => {
+            videoElement.srcObject = remoteStream;
+            videoElement.muted = false;
+            videoElement.play().catch(() => {});
+        });
+    }
+
+    function createEmptyStream() {
+        const canvas = document.createElement('canvas');
+        return canvas.captureStream();
+    }
+</script>
+
+</body>
+</html>
