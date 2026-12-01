@@ -68,7 +68,6 @@ box-shadow:0 24px 70px rgba(0,0,0,.6),0 0 42px rgba(56,189,248,.12);
 backdrop-filter:blur(16px);
 }
 
-/* Header */
 .header{
 display:flex;
 justify-content:space-between;
@@ -132,7 +131,6 @@ color:#e9d5ff;
 border:1px solid rgba(192,132,252,.4);
 }
 
-/* Room Strip */
 .room-strip{
 margin-top:18px;
 padding:15px 18px;
@@ -177,7 +175,6 @@ color:#e2e8f0;
 font-size:13px;
 }
 
-/* Main Grid */
 .studio-grid{
 display:grid;
 grid-template-columns:340px 1fr 300px;
@@ -255,12 +252,12 @@ border:1px solid rgba(56,189,248,.45);
 color:#e0f2fe;
 }
 
-.mic-on,.cam-on,.saver-active{
+.mic-on,.cam-on,.saver-active,.talk-on{
 background:linear-gradient(135deg,#16a34a,#059669);
 border-color:rgba(74,222,128,.5);
 }
 
-.mic-off,.cam-off,.stop-btn,.record-btn,.record-stop{
+.mic-off,.cam-off,.stop-btn,.record-btn,.record-stop,.talk-off{
 background:linear-gradient(135deg,#dc2626,#991b1b);
 border-color:rgba(248,113,113,.45);
 }
@@ -287,7 +284,6 @@ line-height:1.45;
 text-align:left;
 }
 
-/* Join & Video Stage */
 .join-row{
 display:flex;
 gap:10px;
@@ -346,20 +342,39 @@ object-fit:cover;
 display:none;
 z-index:5;
 background:#020617;
+cursor:grab;
+touch-action:none;
+user-select:none;
 }
 
 .cam-pip.active{
 display:block;
 }
 
+.cam-pip:active{
+cursor:grabbing;
+}
+
 .stage-footer{
 margin-top:10px;
 display:flex;
-justify-content:flex-end;
+justify-content:space-between;
+align-items:center;
 gap:8px;
+flex-wrap:wrap;
 }
 
-/* Chat Box */
+.stage-tip{
+font-size:11.5px;
+color:var(--text-muted);
+}
+
+.stage-actions{
+display:flex;
+gap:8px;
+flex-wrap:wrap;
+}
+
 .chat-box{
 display:flex;
 flex-direction:column;
@@ -422,7 +437,6 @@ font-weight:500;
 padding:9px 11px;
 }
 
-/* Recording Studio */
 .record-panel{
 margin-top:20px;
 padding:18px 22px;
@@ -482,7 +496,6 @@ gap:10px;
 flex-wrap:wrap;
 }
 
-/* Footer */
 .footer{
 margin-top:auto;
 padding-top:32px;
@@ -528,7 +541,7 @@ grid-template-columns:1fr;
 .container{padding:16px 12px;border-radius:16px}
 .brand-title{font-size:22px}
 .controls-stack{grid-template-columns:1fr}
-.cam-pip{width:110px;right:15px;bottom:15px}
+.cam-pip{width:110px}
 .record-panel,.record-meta{text-align:center}
 .record-actions{width:100%}
 .record-actions button{flex:1}
@@ -593,11 +606,11 @@ xmlns="http://www.w3.org/2000/svg">
 <header class="header">
 <div>
 <h1 class="brand-title">🎥 Live Screen Share</h1>
-<p class="subtitle">Screen Sharing, Camera, Mic, Live Chat & Studio Recorder</p>
+<p class="subtitle">Two-Way Audio, Screen + Camera PiP, Live Chat & Studio Recorder</p>
 </div>
 
 <div class="top-badges">
-<div class="badge live-status">● LIVE SYSTEM READY</div>
+<div id="live-badge" class="badge live-status">● LIVE SYSTEM READY</div>
 <div id="viewer-badge" class="badge viewer-badge">👥 Connected: 0</div>
 <div id="saver-badge" class="badge saver-badge">⚡ Quality: Standard</div>
 </div>
@@ -656,8 +669,12 @@ maxlength="6"
 inputmode="numeric"
 placeholder="6-Digit ID">
 
-<button onclick="joinScreenShare()">
+<button id="join-btn" onclick="joinScreenShare()">
 Join & View
+</button>
+
+<button id="leave-btn" class="stop-btn" onclick="leaveRoom()" disabled>
+⏏ Leave
 </button>
 </div>
 
@@ -669,9 +686,15 @@ class="cam-pip" autoplay playsinline muted></video>
 </div>
 
 <div class="stage-footer">
+<span class="stage-tip">Tip: Drag camera box to move</span>
+<div class="stage-actions">
+<button type="button" id="viewer-talk-btn" class="talk-off small-btn" onclick="toggleViewerTalk()" disabled>
+🎙 Viewer Talk: OFF
+</button>
 <button type="button" class="small-btn" onclick="toggleFullscreen()">
 ⛶ Fullscreen
 </button>
+</div>
 </div>
 </section>
 
@@ -701,12 +724,12 @@ autocomplete="off">
 
 </main>
 
-<!-- Recording Studio (Screen + Camera PiP + Audio) -->
+<!-- Recording Studio -->
 <section class="record-panel">
 <div class="record-meta">
 <h3>🔴 Screen Recording Studio</h3>
-<p>Records shared screen, camera overlay & mixed audio into WebM.</p>
-<div id="record-status" class="record-status">Recording is OFF</div>
+<p>Records screen + camera overlay & mixed audio into WebM.</p>
+<div id="record-status" class="record-status">Recording is OFF • 00:00</div>
 </div>
 
 <div class="record-actions">
@@ -741,6 +764,8 @@ onclick="downloadRecording()" disabled>
 
 </div>
 
+<audio id="viewer-remote-audio" autoplay playsinline></audio>
+
 <script>
 
 const videoElement = document.getElementById("screen-video");
@@ -748,12 +773,17 @@ const camPreview = document.getElementById("cam-preview");
 const videoBox = document.getElementById("video-box");
 const roomInfo = document.getElementById("room-info");
 const statusMsg = document.getElementById("status-msg");
+const liveBadge = document.getElementById("live-badge");
 const viewerBadge = document.getElementById("viewer-badge");
 const micBtn = document.getElementById("mic-btn");
 const camBtn = document.getElementById("cam-btn");
 const saverBtn = document.getElementById("saver-btn");
 const saverBadge = document.getElementById("saver-badge");
 const stopBtn = document.getElementById("stop-btn");
+const joinBtn = document.getElementById("join-btn");
+const leaveBtn = document.getElementById("leave-btn");
+const viewerTalkBtn = document.getElementById("viewer-talk-btn");
+const viewerRemoteAudio = document.getElementById("viewer-remote-audio");
 const chatMessages = document.getElementById("chat-messages");
 const chatInput = document.getElementById("chat-input");
 
@@ -764,23 +794,34 @@ const downloadBtn = document.getElementById("download-record");
 
 let peer = null;
 let shortId = null;
+let reconnectTimer = null;
 
 let screenStream = null;
 let camStream = null;
 let micStream = null;
+let viewerTalkStream = null;
 let combinedStream = null;
+let broadcastCanvasStream = null;
+let broadcastAnimId = null;
+let broadcastVideoEl = null;
 
 let camEnabled = false;
 let micEnabled = false;
+let viewerTalkEnabled = false;
 let dataSaverEnabled = false;
 let activeCalls = [];
+let viewerOutgoingCall = null;
+let connectedHostPeerId = null;
 let chatConnections = [];
+let peerAudioNodes = [];
 
 let mediaRecorder = null;
 let recordingChunks = [];
 let recordingBlob = null;
 let recordingUrl = null;
 let recordingAudioContext = null;
+let recordTimerInterval = null;
+let recordSeconds = 0;
 let compositeCanvas = null;
 let compositeAnimId = null;
 let compositeVideoEl = null;
@@ -789,8 +830,19 @@ function generateShortId(){
     return Math.floor(100000 + Math.random()*900000).toString();
 }
 
+function formatDuration(totalSec){
+    const mins = Math.floor(totalSec / 60);
+    const secs = totalSec % 60;
+    return String(mins).padStart(2, "0") + ":" + String(secs).padStart(2, "0");
+}
+
+function updateRecordStatusText(prefixText, isRecording){
+    const dot = isRecording ? '<span class="record-dot recording"></span> ' : "";
+    recordStatus.innerHTML = dot + prefixText + " • " + formatDuration(recordSeconds);
+}
+
 function updateViewerCount(){
-    const count = activeCalls.length;
+    const count = activeCalls.length + (connectedHostPeerId ? 1 : 0);
     viewerBadge.innerText = "👥 Connected: " + count;
 }
 
@@ -878,11 +930,78 @@ function toggleFullscreen(){
     }
 }
 
-function initPeer(){
-    shortId = generateShortId();
+// Draggable Camera PiP
+(function setupDraggablePip(){
+    let dragging = false;
+    let offsetX = 0;
+    let offsetY = 0;
+
+    camPreview.addEventListener("pointerdown", e=>{
+        if(!camPreview.classList.contains("active")) return;
+        const boxRect = videoBox.getBoundingClientRect();
+        const pipRect = camPreview.getBoundingClientRect();
+        dragging = true;
+        offsetX = e.clientX - pipRect.left;
+        offsetY = e.clientY - pipRect.top;
+        camPreview.style.right = "auto";
+        camPreview.style.bottom = "auto";
+        camPreview.style.left = (pipRect.left - boxRect.left) + "px";
+        camPreview.style.top = (pipRect.top - boxRect.top) + "px";
+        camPreview.setPointerCapture(e.pointerId);
+    });
+
+    camPreview.addEventListener("pointermove", e=>{
+        if(!dragging) return;
+        const boxRect = videoBox.getBoundingClientRect();
+        const pipRect = camPreview.getBoundingClientRect();
+        const maxX = Math.max(8, boxRect.width - pipRect.width - 8);
+        const maxY = Math.max(8, boxRect.height - pipRect.height - 8);
+        const nextX = Math.min(maxX, Math.max(8, e.clientX - boxRect.left - offsetX));
+        const nextY = Math.min(maxY, Math.max(8, e.clientY - boxRect.top - offsetY));
+        camPreview.style.left = nextX + "px";
+        camPreview.style.top = nextY + "px";
+    });
+
+    function stopDrag(e){
+        if(!dragging) return;
+        dragging = false;
+        if(e && camPreview.hasPointerCapture && camPreview.hasPointerCapture(e.pointerId)){
+            camPreview.releasePointerCapture(e.pointerId);
+        }
+    }
+
+    camPreview.addEventListener("pointerup", stopDrag);
+    camPreview.addEventListener("pointercancel", stopDrag);
+})();
+
+function schedulePeerReconnect(){
+    if(reconnectTimer) return;
+    liveBadge.innerText = "↻ RECONNECTING";
+    reconnectTimer = setTimeout(()=>{
+        reconnectTimer = null;
+        if(peer && !peer.destroyed){
+            peer.reconnect();
+        }else{
+            initPeer(shortId);
+        }
+    }, 2500);
+}
+
+function initPeer(preferredId){
+    if(reconnectTimer){
+        clearTimeout(reconnectTimer);
+        reconnectTimer = null;
+    }
+
+    shortId = preferredId || generateShortId();
+    if(peer && !peer.destroyed){
+        peer.destroy();
+    }
+
     peer = new Peer("vihan-ss-" + shortId);
 
     peer.on("open",()=>{
+        liveBadge.innerText = "● LIVE SYSTEM READY";
         roomInfo.innerHTML =
         '<span>Your Room ID:</span> <span class="id-badge">' +
         shortId +
@@ -894,11 +1013,38 @@ function initPeer(){
         checkRoomQueryParam();
     });
 
+    peer.on("disconnected",()=>{
+        statusMsg.innerText = "Signal disconnected. Reconnecting...";
+        schedulePeerReconnect();
+    });
+
     peer.on("connection",conn=>{
         bindDataConnection(conn);
     });
 
     peer.on("call",call=>{
+        const incomingAudioTracks = call.remoteStream ? call.remoteStream.getAudioTracks() : [];
+        if(incomingAudioTracks.length){
+            const audioEl = document.createElement("audio");
+            audioEl.autoplay = true;
+            audioEl.playsInline = true;
+            audioEl.srcObject = new MediaStream(incomingAudioTracks);
+            audioEl.play().catch(()=>{});
+            peerAudioNodes.push(audioEl);
+        }
+
+        call.on("stream",remoteStream=>{
+            const audioTracks = remoteStream.getAudioTracks();
+            if(audioTracks.length){
+                const audioEl = document.createElement("audio");
+                audioEl.autoplay = true;
+                audioEl.playsInline = true;
+                audioEl.srcObject = new MediaStream(audioTracks);
+                audioEl.play().catch(()=>{});
+                peerAudioNodes.push(audioEl);
+            }
+        });
+
         const streamToSend = combinedStream || camStream || screenStream;
         if(!streamToSend){
             statusMsg.innerText = "Someone tried to join. Start Screen Share or Camera first.";
@@ -921,8 +1067,10 @@ function initPeer(){
     peer.on("error",err=>{
         console.error(err);
         if(err.type==="unavailable-id"){
-            peer.destroy();
             initPeer();
+        }else if(err.type==="network" || err.type==="server-error" || err.type==="socket-error"){
+            statusMsg.innerText = "Network hiccup (" + err.type + "). Retrying...";
+            schedulePeerReconnect();
         }else{
             statusMsg.innerText = "Connection Error: " + err.type;
         }
@@ -943,14 +1091,93 @@ function checkRoomQueryParam(){
 
 initPeer();
 
+function stopBroadcastComposite(){
+    if(broadcastAnimId){
+        cancelAnimationFrame(broadcastAnimId);
+        broadcastAnimId = null;
+    }
+    if(broadcastVideoEl){
+        if(broadcastVideoEl.mainVid) broadcastVideoEl.mainVid.srcObject = null;
+        if(broadcastVideoEl.pipVid) broadcastVideoEl.pipVid.srcObject = null;
+        broadcastVideoEl = null;
+    }
+    broadcastCanvasStream = null;
+}
+
+function createLiveBroadcastVideoTracks(){
+    stopBroadcastComposite();
+
+    if(screenStream && camStream && camEnabled){
+        const width = dataSaverEnabled ? 1280 : 1920;
+        const height = dataSaverEnabled ? 720 : 1080;
+        const fps = dataSaverEnabled ? 15 : 30;
+
+        const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext("2d");
+
+        const mainVid = document.createElement("video");
+        mainVid.srcObject = new MediaStream(screenStream.getVideoTracks());
+        mainVid.muted = true;
+        mainVid.playsInline = true;
+        mainVid.play().catch(()=>{});
+
+        const pipVid = document.createElement("video");
+        pipVid.srcObject = new MediaStream(camStream.getVideoTracks());
+        pipVid.muted = true;
+        pipVid.playsInline = true;
+        pipVid.play().catch(()=>{});
+
+        broadcastVideoEl = { mainVid, pipVid };
+
+        function draw(){
+            ctx.fillStyle = "#020617";
+            ctx.fillRect(0, 0, width, height);
+
+            if(mainVid.readyState >= 2){
+                ctx.drawImage(mainVid, 0, 0, width, height);
+            }
+
+            if(pipVid.readyState >= 2){
+                const pipW = Math.round(width * 0.22);
+                const pipH = Math.round(pipW * 0.625);
+                const pad = Math.round(width * 0.02);
+                const x = width - pipW - pad;
+                const y = height - pipH - pad;
+
+                ctx.save();
+                ctx.strokeStyle = "#38bdf8";
+                ctx.lineWidth = 4;
+                ctx.strokeRect(x, y, pipW, pipH);
+                ctx.drawImage(pipVid, x, y, pipW, pipH);
+                ctx.restore();
+            }
+
+            broadcastAnimId = requestAnimationFrame(draw);
+        }
+
+        draw();
+        broadcastCanvasStream = canvas.captureStream(fps);
+        return broadcastCanvasStream.getVideoTracks();
+    }
+
+    if(screenStream){
+        return screenStream.getVideoTracks();
+    }
+    if(camStream && camEnabled){
+        return camStream.getVideoTracks();
+    }
+    return [];
+}
+
 function rebuildCombinedStream(){
     const tracks = [];
 
+    tracks.push(...createLiveBroadcastVideoTracks());
+
     if(screenStream){
-        tracks.push(...screenStream.getVideoTracks());
         tracks.push(...screenStream.getAudioTracks());
-    }else if(camStream && camEnabled){
-        tracks.push(...camStream.getVideoTracks());
     }
 
     if(micStream){
@@ -959,7 +1186,6 @@ function rebuildCombinedStream(){
 
     combinedStream = new MediaStream(tracks);
 
-    // Smoothly replace tracks in active calls without disconnecting viewers
     activeCalls.forEach(call=>{
         if(!call.peerConnection) return;
         const senders = call.peerConnection.getSenders();
@@ -990,6 +1216,14 @@ function updateCamButton(){
     camBtn.className = camEnabled
     ? "cam-on"
     : "cam-off";
+}
+
+function updateViewerTalkButton(){
+    viewerTalkBtn.innerText = viewerTalkEnabled
+    ? "🎙 Viewer Talk: ON"
+    : "🎙 Viewer Talk: OFF";
+
+    viewerTalkBtn.className = (viewerTalkEnabled ? "talk-on" : "talk-off") + " small-btn";
 }
 
 function updateDataSaverUI(){
@@ -1045,6 +1279,7 @@ async function applyBandwidthConstraints(){
 async function toggleDataSaver(){
     dataSaverEnabled = !dataSaverEnabled;
     updateDataSaverUI();
+    rebuildCombinedStream();
     await applyBandwidthConstraints();
     statusMsg.innerText = dataSaverEnabled
         ? "Data Saver ON: Lowering video bitrate & frame rate to save data."
@@ -1132,7 +1367,7 @@ async function toggleCamera(){
             rebuildCombinedStream();
             await applyBandwidthConstraints();
             updateCamButton();
-            statusMsg.innerText = "Camera is ON!";
+            statusMsg.innerText = "Camera is ON (visible in PiP & live stream)!";
         }else{
             if(camStream){
                 camStream.getTracks().forEach(t=>t.stop());
@@ -1187,6 +1422,45 @@ async function toggleMic(){
     }catch(error){
         console.error(error);
         alert("Please allow Microphone access.");
+    }
+}
+
+async function toggleViewerTalk(){
+    try{
+        if(!viewerTalkStream){
+            viewerTalkStream = await navigator.mediaDevices.getUserMedia({
+                audio:{
+                    echoCancellation:true,
+                    noiseSuppression:true,
+                    autoGainControl:true
+                },
+                video:false
+            });
+            viewerTalkEnabled = true;
+
+            if(viewerOutgoingCall && viewerOutgoingCall.peerConnection){
+                const audioTrack = viewerTalkStream.getAudioTracks()[0];
+                const sender = viewerOutgoingCall.peerConnection.getSenders().find(s=>s.track && s.track.kind === "audio");
+                if(sender && sender.replaceTrack && audioTrack){
+                    await sender.replaceTrack(audioTrack).catch(()=>{});
+                }
+            }else if(connectedHostPeerId){
+                startViewerCallToHost(connectedHostPeerId);
+            }
+        }else{
+            viewerTalkEnabled = !viewerTalkEnabled;
+            viewerTalkStream.getAudioTracks().forEach(t=>{
+                t.enabled = viewerTalkEnabled;
+            });
+        }
+
+        updateViewerTalkButton();
+        statusMsg.innerText = viewerTalkEnabled
+            ? "Viewer Talk ON: Host can hear you."
+            : "Viewer Talk OFF: You are muted to Host.";
+    }catch(error){
+        console.error("Viewer Talk error:", error);
+        alert("Microphone permission දෙන්න බැරි වුණා.");
     }
 }
 
@@ -1258,6 +1532,23 @@ function stopCompositeVideoStream(){
         compositeVideoEl = null;
     }
     compositeCanvas = null;
+}
+
+function startRecordTimer(){
+    stopRecordTimer();
+    recordSeconds = 0;
+    updateRecordStatusText("RECORDING NOW", true);
+    recordTimerInterval = setInterval(()=>{
+        recordSeconds += 1;
+        updateRecordStatusText("RECORDING NOW", true);
+    }, 1000);
+}
+
+function stopRecordTimer(){
+    if(recordTimerInterval){
+        clearInterval(recordTimerInterval);
+        recordTimerInterval = null;
+    }
 }
 
 async function startRecording(){
@@ -1349,6 +1640,7 @@ async function startRecording(){
         };
 
         mediaRecorder.onstop = async()=>{
+            stopRecordTimer();
             stopCompositeVideoStream();
 
             recordingBlob = new Blob(recordingChunks,{
@@ -1367,8 +1659,7 @@ async function startRecording(){
             recordingUrl = URL.createObjectURL(recordingBlob);
             downloadBtn.disabled = false;
 
-            recordStatus.innerHTML =
-            "✓ Recording completed! Ready to download.";
+            updateRecordStatusText("✓ Recording completed! Ready to download.", false);
 
             startRecordBtn.disabled = !(screenStream || (camEnabled && camStream));
             stopRecordBtn.disabled = true;
@@ -1379,11 +1670,11 @@ async function startRecording(){
         startRecordBtn.disabled = true;
         stopRecordBtn.disabled = false;
 
-        recordStatus.innerHTML =
-        '<span class="record-dot recording"></span> RECORDING NOW';
+        startRecordTimer();
 
     }catch(error){
         console.error("Recording error:",error);
+        stopRecordTimer();
         stopCompositeVideoStream();
         recordStatus.innerText = "Recording failed: " + error.message;
         startRecordBtn.disabled = false;
@@ -1400,7 +1691,7 @@ function stopRecording(){
     if(mediaRecorder && mediaRecorder.state==="recording"){
         mediaRecorder.stop();
         stopRecordBtn.disabled = true;
-        recordStatus.innerText = "Processing video...";
+        updateRecordStatusText("Processing video...", false);
     }
 }
 
@@ -1430,6 +1721,7 @@ function stopScreenShare(){
         screenStream = null;
     }
 
+    stopBroadcastComposite();
     activeCalls.forEach(call=>call.close());
     activeCalls = [];
     updateViewerCount();
@@ -1441,6 +1733,89 @@ function stopScreenShare(){
     startRecordBtn.disabled = !(camEnabled && camStream);
 
     statusMsg.innerText = "Screen sharing stopped.";
+}
+
+function createOutgoingViewerStream(){
+    if(viewerTalkStream && viewerTalkStream.getAudioTracks().length){
+        return viewerTalkStream;
+    }
+    const canvas = document.createElement("canvas");
+    canvas.width = 2;
+    canvas.height = 2;
+    return canvas.captureStream(1);
+}
+
+function startViewerCallToHost(hostPeerId){
+    if(viewerOutgoingCall){
+        viewerOutgoingCall.close();
+        viewerOutgoingCall = null;
+    }
+
+    const outgoing = createOutgoingViewerStream();
+    const call = peer.call(hostPeerId, outgoing);
+    if(!call){
+        statusMsg.innerText = "Connection failed.";
+        return;
+    }
+
+    viewerOutgoingCall = call;
+
+    call.on("stream",remoteStream=>{
+        videoElement.srcObject = remoteStream;
+        videoElement.muted = false;
+
+        videoElement.play().then(()=>{
+            statusMsg.innerText = "Connected! Screen and audio received.";
+        }).catch(()=>{
+            statusMsg.innerText = "Connected. Press Play to hear audio.";
+        });
+    });
+
+    call.on("close",()=>{
+        if(viewerOutgoingCall === call){
+            viewerOutgoingCall = null;
+        }
+        videoElement.srcObject = null;
+        statusMsg.innerText = "Host disconnected.";
+    });
+
+    call.on("error",error=>{
+        console.error(error);
+        statusMsg.innerText = "Connection failed.";
+    });
+}
+
+function leaveRoom(){
+    if(viewerOutgoingCall){
+        viewerOutgoingCall.close();
+        viewerOutgoingCall = null;
+    }
+
+    chatConnections.forEach(conn=>{
+        if(conn.open) conn.close();
+    });
+    chatConnections = [];
+
+    if(viewerTalkStream){
+        viewerTalkStream.getTracks().forEach(t=>t.stop());
+        viewerTalkStream = null;
+    }
+    viewerTalkEnabled = false;
+    updateViewerTalkButton();
+    viewerTalkBtn.disabled = true;
+
+    peerAudioNodes.forEach(a=>{
+        a.srcObject = null;
+        a.remove();
+    });
+    peerAudioNodes = [];
+
+    connectedHostPeerId = null;
+    videoElement.srcObject = null;
+    leaveBtn.disabled = true;
+    joinBtn.disabled = false;
+    updateViewerCount();
+    statusMsg.innerText = "Left the room.";
 }
 
 function joinScreenShare(){
@@ -1464,6 +1839,7 @@ function joinScreenShare(){
     statusMsg.innerText = "Connecting to Host...";
 
     const hostPeerId = "vihan-ss-" + remoteId;
+    connectedHostPeerId = hostPeerId;
 
     const existingConn = chatConnections.find(c=>c.peer === hostPeerId);
     if(!existingConn){
@@ -1471,36 +1847,10 @@ function joinScreenShare(){
         bindDataConnection(conn);
     }
 
-    const canvas = document.createElement("canvas");
-    const emptyStream = canvas.captureStream(1);
-
-    const call = peer.call(hostPeerId, emptyStream);
-
-    if(!call){
-        statusMsg.innerText = "Connection failed.";
-        return;
-    }
-
-    call.on("stream",remoteStream=>{
-        videoElement.srcObject = remoteStream;
-        videoElement.muted = false;
-
-        videoElement.play().then(()=>{
-            statusMsg.innerText = "Connected! Screen and audio received.";
-        }).catch(()=>{
-            statusMsg.innerText = "Connected. Press Play to hear audio.";
-        });
-    });
-
-    call.on("close",()=>{
-        videoElement.srcObject = null;
-        statusMsg.innerText = "Host disconnected.";
-    });
-
-    call.on("error",error=>{
-        console.error(error);
-        statusMsg.innerText = "Connection failed.";
-    });
+    startViewerCallToHost(hostPeerId);
+    leaveBtn.disabled = false;
+    viewerTalkBtn.disabled = false;
+    updateViewerCount();
 }
 
 document.getElementById("remote-id").addEventListener(
