@@ -9,12 +9,24 @@
 <style>
 *{box-sizing:border-box}
 
+:root{
+--bg-main:#050b18;
+--card-bg:rgba(13,25,48,.86);
+--card-soft:rgba(7,15,31,.72);
+--border-cyan:rgba(56,189,248,.34);
+--cyan:#38bdf8;
+--cyan-bright:#7dd3fc;
+--blue:#2563eb;
+--text-main:#f1f5f9;
+--text-muted:#94a3b8;
+}
+
 body{
 margin:0;
 min-height:100vh;
-font-family:'Segoe UI',Arial,sans-serif;
-color:white;
-background:#060c1a;
+font-family:'Segoe UI',system-ui,-apple-system,Arial,sans-serif;
+color:var(--text-main);
+background:var(--bg-main);
 overflow-x:hidden;
 }
 
@@ -32,9 +44,9 @@ position:fixed;
 inset:0;
 z-index:-1;
 background:
-linear-gradient(180deg,rgba(5,12,29,.72),rgba(5,12,29,.92)),
-radial-gradient(circle at 50% 20%,rgba(56,189,248,.16),transparent 50%),
-radial-gradient(circle at 50% 85%,rgba(37,99,235,.22),transparent 55%);
+linear-gradient(180deg,rgba(5,11,24,.68),rgba(5,11,24,.92)),
+radial-gradient(circle at 20% 15%,rgba(56,189,248,.16),transparent 45%),
+radial-gradient(circle at 80% 85%,rgba(37,99,235,.22),transparent 50%);
 pointer-events:none;
 }
 
@@ -43,49 +55,49 @@ min-height:100vh;
 display:flex;
 flex-direction:column;
 align-items:center;
-justify-content:center;
-padding:14px 16px 10px;
+padding:28px 16px 20px;
 }
 
 .container{
 width:100%;
-max-width:1320px;
-padding:18px 22px;
-background:rgba(15,27,49,.92);
-border:1px solid rgba(56,189,248,.35);
-border-radius:18px;
-box-shadow:0 18px 55px rgba(0,0,0,.55),0 0 35px rgba(56,189,248,.12);
+max-width:1120px;
+padding:28px;
+background:var(--card-bg);
+border:1px solid var(--border-cyan);
+border-radius:22px;
+box-shadow:0 24px 70px rgba(0,0,0,.6),0 0 42px rgba(56,189,248,.12);
 backdrop-filter:blur(16px);
 }
 
-.top-bar{
+/* Header */
+.header{
 display:flex;
 justify-content:space-between;
 align-items:center;
 flex-wrap:wrap;
-gap:12px;
-padding-bottom:12px;
-border-bottom:1px solid rgba(51,65,85,.85);
+gap:16px;
+padding-bottom:20px;
+border-bottom:1px solid rgba(148,163,184,.18);
 }
 
-.brand{
-text-align:left;
-}
-
-h1{
+.brand-title{
 margin:0;
-font-size:22px;
-color:#7dd3fc;
-text-shadow:0 0 18px rgba(56,189,248,.5);
+font-size:28px;
+font-weight:800;
+color:var(--cyan-bright);
+text-shadow:0 0 22px rgba(56,189,248,.45);
+display:flex;
+align-items:center;
+gap:10px;
 }
 
 .subtitle{
 color:#93c5fd;
-margin-top:2px;
-font-size:12px;
+margin:6px 0 0;
+font-size:13.5px;
 }
 
-.top-right{
+.top-badges{
 display:flex;
 align-items:center;
 gap:10px;
@@ -95,131 +107,150 @@ flex-wrap:wrap;
 .live-status{
 display:inline-flex;
 align-items:center;
-gap:6px;
-padding:5px 12px;
-border-radius:30px;
-background:rgba(22,163,74,.15);
+gap:7px;
+padding:7px 14px;
+border-radius:999px;
+background:rgba(22,163,74,.16);
 color:#4ade80;
 border:1px solid rgba(74,222,128,.45);
-font-size:11px;
-font-weight:bold;
-letter-spacing:.8px;
+font-size:12px;
+font-weight:700;
+letter-spacing:.6px;
 }
 
 .saver-badge{
 display:inline-flex;
 align-items:center;
-gap:5px;
-padding:5px 12px;
-border-radius:30px;
-background:rgba(56,189,248,.12);
-color:#7dd3fc;
+gap:6px;
+padding:7px 14px;
+border-radius:999px;
+background:rgba(56,189,248,.14);
+color:var(--cyan-bright);
 border:1px solid rgba(56,189,248,.35);
-font-size:11px;
-font-weight:bold;
+font-size:12px;
+font-weight:700;
+}
+
+/* Room & Status Strip */
+.room-strip{
+margin-top:20px;
+padding:16px 20px;
+border-radius:16px;
+background:var(--card-soft);
+border:1px solid rgba(56,189,248,.22);
+display:flex;
+justify-content:space-between;
+align-items:center;
+flex-wrap:wrap;
+gap:14px;
 }
 
 #room-info{
-display:inline-flex;
+display:flex;
 align-items:center;
-gap:8px;
-font-size:13px;
+gap:10px;
+flex-wrap:wrap;
+font-size:15px;
 color:#cbd5e1;
-background:rgba(5,12,29,.75);
-padding:5px 10px;
-border-radius:10px;
-border:1px solid rgba(56,189,248,.25);
 }
 
 .id-badge{
-display:inline-block;
-background:#061124;
-border:1px solid #38bdf8;
-color:#38bdf8;
-padding:3px 10px;
-border-radius:7px;
-font-size:16px;
-font-weight:bold;
-letter-spacing:3px;
-}
-
-.copy-btn{
-padding:5px 10px;
-font-size:11px;
-border-radius:7px;
-background:rgba(56,189,248,.18);
-border:1px solid rgba(56,189,248,.45);
-color:#e0f2fe;
+background:#040c1a;
+border:1px solid var(--cyan);
+color:var(--cyan);
+padding:6px 16px;
+border-radius:10px;
+font-size:22px;
+font-weight:800;
+letter-spacing:4px;
+box-shadow:0 0 18px rgba(56,189,248,.2);
 }
 
 #status-msg{
-background:rgba(5,12,29,.85);
-border:1px solid rgba(71,85,105,.65);
-padding:8px 12px;
-border-radius:9px;
+margin:0;
+padding:10px 15px;
+border-radius:10px;
+background:rgba(15,23,42,.85);
+border:1px solid rgba(71,85,105,.55);
 color:#e2e8f0;
-font-size:12.5px;
-margin:10px 0 12px;
-text-align:left;
+font-size:13.5px;
 }
 
-.dashboard-grid{
+/* Main Grid */
+.studio-grid{
 display:grid;
-grid-template-columns:1.05fr 1.15fr;
-gap:16px;
-align-items:stretch;
+grid-template-columns:360px 1fr;
+gap:22px;
+margin-top:22px;
+align-items:start;
 }
 
-.left-col,.right-col{
-display:flex;
-flex-direction:column;
-gap:12px;
-}
-
-.panel-card{
-background:rgba(9,19,38,.72);
+.panel{
+background:var(--card-soft);
 border:1px solid rgba(56,189,248,.22);
-border-radius:14px;
-padding:12px 14px;
+border-radius:16px;
+padding:20px;
 }
 
-.section-title{
-color:#7dd3fc;
-margin:0 0 8px;
-font-size:13px;
-text-align:left;
-letter-spacing:.3px;
-}
-
-.controls{
+.panel-title{
+margin:0 0 14px;
+font-size:16px;
+font-weight:700;
+color:var(--cyan-bright);
 display:flex;
-justify-content:flex-start;
 align-items:center;
-flex-wrap:wrap;
 gap:8px;
 }
 
+.controls-stack{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:10px;
+}
+
+.controls-stack .full-span{
+grid-column:1 / -1;
+}
+
 button{
-border:1px solid rgba(125,211,252,.32);
-padding:8px 12px;
-border-radius:8px;
+border:1px solid rgba(125,211,252,.28);
+padding:11px 15px;
+border-radius:10px;
 background:linear-gradient(135deg,#0284c7,#2563eb);
 color:white;
-font-size:12.5px;
-font-weight:bold;
+font-size:13.5px;
+font-weight:700;
 cursor:pointer;
-transition:.18s;
+transition:.2s ease;
+display:inline-flex;
+align-items:center;
+justify-content:center;
+gap:6px;
 }
 
 button:hover:not(:disabled){
-transform:translateY(-1px);
-box-shadow:0 4px 14px rgba(56,189,248,.3);
+transform:translateY(-2px);
+box-shadow:0 6px 18px rgba(56,189,248,.3);
+}
+
+button:active:not(:disabled){
+transform:translateY(0);
 }
 
 button:disabled{
-opacity:.42;
+opacity:.38;
 cursor:not-allowed;
 transform:none;
+box-shadow:none;
+}
+
+.copy-btn{
+padding:8px 12px;
+font-size:12.5px;
+border-radius:8px;
+background:rgba(56,189,248,.16);
+border:1px solid rgba(56,189,248,.45);
+color:#e0f2fe;
 }
 
 .mic-on,.cam-on,.saver-active{
@@ -235,82 +266,80 @@ border-color:rgba(248,113,113,.45);
 .saver-off{
 background:linear-gradient(135deg,#0f172a,#1e293b);
 border-color:rgba(56,189,248,.45);
-color:#7dd3fc;
+color:var(--cyan-bright);
 }
 
 .download-btn{
 background:linear-gradient(135deg,#059669,#047857);
 }
 
+.data-note{
+margin-top:14px;
+padding:11px 13px;
+border-radius:10px;
+background:rgba(14,165,233,.08);
+border:1px dashed rgba(56,189,248,.35);
+color:#bae6fd;
+font-size:12px;
+line-height:1.5;
+text-align:left;
+}
+
+/* Join & Video Stage */
 .join-row{
 display:flex;
-gap:8px;
-align-items:center;
+gap:10px;
+margin-bottom:14px;
+flex-wrap:wrap;
 }
 
 input{
-padding:8px 10px;
-width:130px;
-border-radius:8px;
-border:1px solid #38bdf8;
-background:#061124;
+flex:1;
+min-width:140px;
+padding:11px 14px;
+border-radius:10px;
+border:1px solid var(--cyan);
+background:#040c1a;
 color:white;
-font-size:15px;
-font-weight:bold;
+font-size:17px;
+font-weight:700;
 text-align:center;
-letter-spacing:3px;
+letter-spacing:4px;
 outline:none;
 }
 
 input:focus{
-box-shadow:0 0 12px rgba(56,189,248,.35);
-}
-
-.data-note{
-padding:8px 11px;
-border-radius:8px;
-background:rgba(14,165,233,.08);
-border:1px dashed rgba(56,189,248,.3);
-color:#bae6fd;
-font-size:11px;
-line-height:1.35;
-text-align:left;
-margin-top:8px;
+box-shadow:0 0 15px rgba(56,189,248,.35);
 }
 
 .video-box{
 position:relative;
-flex:1;
-min-height:330px;
-padding:8px;
-background:rgba(2,6,23,.85);
+padding:10px;
+background:#020617;
 border:1px solid rgba(56,189,248,.38);
 border-radius:14px;
 overflow:hidden;
-display:flex;
-align-items:center;
-justify-content:center;
 }
 
 video{
 width:100%;
-height:100%;
-max-height:430px;
+aspect-ratio:16/9;
+max-height:460px;
 background:#000;
-border-radius:9px;
+border-radius:10px;
 display:block;
 object-fit:contain;
 }
 
 .cam-pip{
 position:absolute;
-right:18px;
-bottom:18px;
-width:155px;
+right:20px;
+bottom:20px;
+width:180px;
 aspect-ratio:16/10;
-border-radius:9px;
-border:2px solid #38bdf8;
-box-shadow:0 6px 20px rgba(0,0,0,.65);
+border-radius:10px;
+border:2px solid var(--cyan);
+box-shadow:0 10px 26px rgba(0,0,0,.75);
 object-fit:cover;
 display:none;
 z-index:5;
@@ -321,33 +350,47 @@ background:#020617;
 display:block;
 }
 
+/* Recording Studio */
 .record-panel{
-padding:12px 14px;
-border:1px solid rgba(244,63,94,.42);
-background:rgba(30,10,30,.38);
-border-radius:14px;
-text-align:left;
-}
-
-.record-header{
+margin-top:22px;
+padding:20px 22px;
+border:1px solid rgba(244,63,94,.4);
+background:linear-gradient(135deg,rgba(45,10,32,.42),rgba(15,23,42,.75));
+border-radius:16px;
 display:flex;
 justify-content:space-between;
 align-items:center;
-gap:8px;
 flex-wrap:wrap;
-margin-bottom:8px;
+gap:16px;
+}
+
+.record-meta{
+text-align:left;
+}
+
+.record-meta h3{
+margin:0;
+color:#fda4af;
+font-size:16px;
+}
+
+.record-meta p{
+margin:5px 0 0;
+color:#cbd5e1;
+font-size:13px;
 }
 
 .record-status{
 color:#fda4af;
-font-size:12px;
-font-weight:600;
+font-size:13.5px;
+margin-top:8px;
+font-weight:700;
 }
 
 .record-dot{
 display:inline-block;
-width:8px;
-height:8px;
+width:9px;
+height:9px;
 background:#ef4444;
 border-radius:50%;
 margin-right:6px;
@@ -361,41 +404,50 @@ animation:pulse 1s infinite;
 50%{opacity:.25}
 }
 
-.footer{
-margin-top:10px;
-text-align:center;
-color:#94a3b8;
-font-size:11.5px;
+.record-actions{
 display:flex;
-justify-content:center;
-align-items:center;
 gap:10px;
 flex-wrap:wrap;
 }
 
-.footer strong{
-color:#38bdf8;
-font-size:13px;
-letter-spacing:.8px;
+/* Footer */
+.footer{
+margin-top:auto;
+padding-top:34px;
+text-align:center;
+color:var(--text-muted);
+font-size:12.5px;
 }
 
-@media(max-width:960px){
-.page{
-justify-content:flex-start;
-padding:14px 10px 20px;
+.footer strong{
+color:var(--cyan);
+font-size:16px;
+letter-spacing:1px;
+text-shadow:0 0 15px rgba(56,189,248,.45);
 }
-.dashboard-grid{
+
+.footer-line{
+width:110px;
+height:2px;
+background:linear-gradient(90deg,transparent,var(--cyan),transparent);
+margin:10px auto;
+}
+
+@media(max-width:900px){
+.studio-grid{
 grid-template-columns:1fr;
-}
-.video-box{
-min-height:240px;
 }
 }
 
 @media(max-width:600px){
-.container{padding:14px 12px}
-h1{font-size:19px}
-.cam-pip{width:110px;right:14px;bottom:14px}
+.page{padding:16px 10px}
+.container{padding:18px 13px;border-radius:16px}
+.brand-title{font-size:22px}
+.controls-stack{grid-template-columns:1fr}
+.cam-pip{width:115px;right:16px;bottom:16px}
+.record-panel,.record-meta{text-align:center}
+.record-actions{width:100%}
+.record-actions button{flex:1}
 }
 </style>
 </head>
@@ -454,77 +506,123 @@ xmlns="http://www.w3.org/2000/svg">
 
 <div class="container">
 
-<div class="top-bar">
-<div class="brand">
-<h1>🎥 Live Screen Share</h1>
-<div class="subtitle">Screen Sharing, Camera, Microphone & Recording Studio</div>
+<header class="header">
+<div>
+<h1 class="brand-title">🎥 Live Screen Share</h1>
+<p class="subtitle">Professional Screen Sharing, Camera & Microphone System</p>
 </div>
 
-<div class="top-right">
-<div class="live-status">● LIVE READY</div>
+<div class="top-badges">
+<div class="live-status">● LIVE SYSTEM READY</div>
 <div id="saver-badge" class="saver-badge">⚡ Quality: Standard</div>
-<div id="room-info">Generating ID...</div>
 </div>
-</div>
+</header>
 
+<section class="room-strip">
+<div id="room-info">Generating Room ID...</div>
 <div id="status-msg">Connecting to server...</div>
+</section>
 
-<div class="dashboard-grid">
+<main class="studio-grid">
 
-<div class="left-col">
+<!-- Left: Host Broadcast Controls -->
+<aside class="panel">
+<h2 class="panel-title">🎛 Broadcast Controls</h2>
 
-<div class="panel-card">
-<h3 class="section-title">🎛 Host Controls</h3>
-<div class="controls">
-<button onclick="startScreenShare()">🖥 Share Screen</button>
-<button id="stop-btn" class="stop-btn" onclick="stopScreenShare()" disabled>⏹ Stop</button>
-<button id="cam-btn" class="cam-off" onclick="toggleCamera()">📷 Cam: OFF</button>
-<button id="mic-btn" class="mic-off" onclick="toggleMic()">🎤 Mic: OFF</button>
-<button id="saver-btn" class="saver-off" onclick="toggleDataSaver()">📉 Data Saver: OFF</button>
+<div class="controls-stack">
+<button class="full-span" onclick="startScreenShare()">
+🖥 Start Screen Share
+</button>
+
+<button id="stop-btn" class="stop-btn"
+onclick="stopScreenShare()" disabled>
+⏹ Stop Share
+</button>
+
+<button id="cam-btn" class="cam-off"
+onclick="toggleCamera()">
+📷 Camera: OFF
+</button>
+
+<button id="mic-btn" class="mic-off"
+onclick="toggleMic()">
+🎤 Mic: OFF
+</button>
+
+<button id="saver-btn" class="saver-off"
+onclick="toggleDataSaver()">
+📉 Data Saver: OFF
+</button>
 </div>
+
 <div class="data-note">
-<strong>Data Note:</strong> Carrier data billing cannot be bypassed by code; <strong>Data Saver</strong> reduces resolution/FPS to lower data usage.
+<strong>Data Plan Note:</strong> WebRTC streams cannot bypass carrier data billing (zero-rating is controlled only by your mobile network provider). Turn on <strong>Data Saver</strong> to lower resolution & frame rate and save data.
 </div>
-</div>
+</aside>
 
-<div class="panel-card">
-<h3 class="section-title">🔗 Join Screen Share</h3>
+<!-- Right: Join & Live Stage -->
+<section class="panel">
+<h2 class="panel-title">🔗 Join & Live Stage</h2>
+
 <div class="join-row">
-<input id="remote-id" type="text" maxlength="6" inputmode="numeric" placeholder="Room ID">
-<button onclick="joinScreenShare()">Join & View</button>
-</div>
+<input id="remote-id"
+type="text"
+maxlength="6"
+inputmode="numeric"
+placeholder="6-Digit ID">
+
+<button onclick="joinScreenShare()">
+Join & View
+</button>
 </div>
 
-<div class="record-panel">
-<div class="record-header">
-<h3 class="section-title" style="color:#fda4af;margin:0">🔴 Screen Recording Studio (WebM)</h3>
+<div class="video-box">
+<video id="screen-video"
+autoplay playsinline controls></video>
+<video id="cam-preview"
+class="cam-pip" autoplay playsinline muted></video>
+</div>
+</section>
+
+</main>
+
+<!-- Recording Studio -->
+<section class="record-panel">
+<div class="record-meta">
+<h3>🔴 Screen Recording Studio</h3>
+<p>Record your shared screen and microphone audio (WebM format).</p>
 <div id="record-status" class="record-status">Recording is OFF</div>
 </div>
-<div class="controls">
-<button id="start-record" class="record-btn" onclick="startRecording()" disabled>⏺ Start Rec</button>
-<button id="stop-record" class="record-stop" onclick="stopRecording()" disabled>⏹ Stop Rec</button>
-<button id="download-record" class="download-btn" onclick="downloadRecording()" disabled>⬇ Download</button>
-</div>
-</div>
 
-</div>
+<div class="record-actions">
+<button id="start-record"
+class="record-btn"
+onclick="startRecording()" disabled>
+⏺ Start Recording
+</button>
 
-<div class="right-col">
-<div class="video-box">
-<video id="screen-video" autoplay playsinline controls></video>
-<video id="cam-preview" class="cam-pip" autoplay playsinline muted></video>
+<button id="stop-record"
+class="record-stop"
+onclick="stopRecording()" disabled>
+⏹ Stop Recording
+</button>
+
+<button id="download-record"
+class="download-btn"
+onclick="downloadRecording()" disabled>
+⬇ Download Video
+</button>
 </div>
-</div>
+</section>
 
 </div>
 
 <footer class="footer">
-<span>Powered by <strong>eye.lk</strong></span>
-<span>•</span>
-<span>© 2026 All Rights Reserved</span>
+<div>Live Screen Sharing System</div>
+<div class="footer-line"></div>
+<div>Powered by <strong>eye.lk</strong></div>
+<div style="margin-top:6px">© 2026 All Rights Reserved</div>
 </footer>
-
-</div>
 
 </div>
 
@@ -563,8 +661,6 @@ let recordingChunks = [];
 let recordingBlob = null;
 let recordingUrl = null;
 let recordingAudioContext = null;
-let recordingCanvas = null;
-let recordingAnimFrame = null;
 
 function generateShortId(){
     return Math.floor(100000 + Math.random()*900000).toString();
@@ -585,9 +681,9 @@ function initPeer(){
 
     peer.on("open",()=>{
         roomInfo.innerHTML =
-        '<span>Room ID:</span> <span class="id-badge">' +
+        '<span>Your Room ID:</span> <span class="id-badge">' +
         shortId +
-        '</span> <button type="button" class="copy-btn" onclick="copyRoomId()">📋 Copy</button>';
+        '</span> <button type="button" class="copy-btn" onclick="copyRoomId()">📋 Copy ID</button>';
 
         statusMsg.innerText = "Ready! Start Screen Share or turn on Camera.";
     });
@@ -642,8 +738,8 @@ function rebuildCombinedStream(){
 
 function updateMicButton(){
     micBtn.innerText = micEnabled
-    ? "🎤 Mic: ON"
-    : "🎤 Mic: OFF";
+    ? "🎤 Mic: ON (Mute)"
+    : "🎤 Mic: OFF (Unmute)";
 
     micBtn.className = micEnabled
     ? "mic-on"
@@ -652,8 +748,8 @@ function updateMicButton(){
 
 function updateCamButton(){
     camBtn.innerText = camEnabled
-    ? "📷 Cam: ON"
-    : "📷 Cam: OFF";
+    ? "📷 Camera: ON"
+    : "📷 Camera: OFF";
 
     camBtn.className = camEnabled
     ? "cam-on"
@@ -662,9 +758,9 @@ function updateCamButton(){
 
 function updateDataSaverUI(){
     if(dataSaverEnabled){
-        saverBtn.innerText = "📉 Saver: ON";
+        saverBtn.innerText = "📉 Data Saver: ON";
         saverBtn.className = "saver-active";
-        saverBadge.innerText = "📉 Data Saver Mode";
+        saverBadge.innerText = "📉 Data Saver Mode (Low Data)";
     }else{
         saverBtn.innerText = "📉 Data Saver: OFF";
         saverBtn.className = "saver-off";
@@ -796,8 +892,6 @@ async function toggleCamera(){
                 videoElement.muted = true;
             }
 
-            startRecordBtn.disabled = false;
-
             rebuildCombinedStream();
             await applyBandwidthConstraints();
             updateCamButton();
@@ -813,7 +907,6 @@ async function toggleCamera(){
 
             if(!screenStream){
                 videoElement.srcObject = null;
-                startRecordBtn.disabled = true;
             }
 
             rebuildCombinedStream();
@@ -864,13 +957,10 @@ async function toggleMic(){
     }
 }
 
-// START RECORDING (Screen + Camera PiP + Audio)
 async function startRecording(){
-    const hasScreen = Boolean(screenStream && screenStream.getVideoTracks().length);
-    const hasCam = Boolean(camStream && camEnabled && camStream.getVideoTracks().length);
-
-    if(!hasScreen && !hasCam){
-        alert("Please Start Screen Share or turn on Camera first!");
+    const sourceVideoStream = screenStream || camStream;
+    if(!sourceVideoStream){
+        alert("Please Start Screen Share or Camera first!");
         return;
     }
 
@@ -890,80 +980,19 @@ async function startRecording(){
 
         downloadBtn.disabled = true;
 
-        const baseTrack = hasScreen
-            ? screenStream.getVideoTracks()[0]
-            : camStream.getVideoTracks()[0];
-
-        const settings = baseTrack.getSettings ? baseTrack.getSettings() : {};
-        const width = settings.width || (hasScreen ? 1280 : 640);
-        const height = settings.height || (hasScreen ? 720 : 480);
-
-        recordingCanvas = document.createElement("canvas");
-        recordingCanvas.width = width;
-        recordingCanvas.height = height;
-        const ctx = recordingCanvas.getContext("2d");
-
-        const recScreenVid = document.createElement("video");
-        recScreenVid.muted = true;
-        recScreenVid.playsInline = true;
-        if(hasScreen){
-            recScreenVid.srcObject = new MediaStream([screenStream.getVideoTracks()[0]]);
-            await recScreenVid.play().catch(()=>{});
-        }
-
-        const recCamVid = document.createElement("video");
-        recCamVid.muted = true;
-        recCamVid.playsInline = true;
-        if(hasCam){
-            recCamVid.srcObject = new MediaStream([camStream.getVideoTracks()[0]]);
-            await recCamVid.play().catch(()=>{});
-        }
-
-        function drawFrame(){
-            ctx.fillStyle = "#020617";
-            ctx.fillRect(0, 0, width, height);
-
-            if(hasScreen && recScreenVid.readyState >= 2){
-                ctx.drawImage(recScreenVid, 0, 0, width, height);
-            }else if(hasCam && recCamVid.readyState >= 2){
-                ctx.drawImage(recCamVid, 0, 0, width, height);
-            }
-
-            if(hasScreen && hasCam && recCamVid.readyState >= 2){
-                const pipW = Math.round(width * 0.22);
-                const pipH = Math.round(pipW * 0.625);
-                const margin = Math.round(width * 0.02);
-                const pipX = width - pipW - margin;
-                const pipY = height - pipH - margin;
-
-                ctx.save();
-                ctx.fillStyle = "#061124";
-                ctx.fillRect(pipX - 3, pipY - 3, pipW + 6, pipH + 6);
-                ctx.drawImage(recCamVid, pipX, pipY, pipW, pipH);
-                ctx.strokeStyle = "#38bdf8";
-                ctx.lineWidth = 3;
-                ctx.strokeRect(pipX, pipY, pipW, pipH);
-                ctx.restore();
-            }
-
-            recordingAnimFrame = requestAnimationFrame(drawFrame);
-        }
-
-        drawFrame();
-
-        const fps = dataSaverEnabled ? 15 : 30;
-        const canvasStream = recordingCanvas.captureStream(fps);
-        const recordingTracks = [...canvasStream.getVideoTracks()];
-
         const audioTracks = [];
         if(screenStream){
             audioTracks.push(...screenStream.getAudioTracks());
         }
         if(micStream && micEnabled){
             audioTracks.push(
-                ...micStream.getAudioTracks().filter(t => t.enabled)
+                ...micStream.getAudioTracks().filter(t=>t.enabled)
             );
         }
+
+        const recordingTracks = [
+            ...sourceVideoStream.getVideoTracks()
+        ];
 
         if(audioTracks.length){
             const AudioContextClass =
@@ -979,7 +1008,7 @@ async function startRecording(){
             const destination =
                 recordingAudioContext.createMediaStreamDestination();
 
-            audioTracks.forEach(track => {
+            audioTracks.forEach(track=>{
                 const source =
                     recordingAudioContext.createMediaStreamSource(
                         new MediaStream([track])
@@ -1003,26 +1032,17 @@ async function startRecording(){
             options.mimeType = "video/webm";
         }
 
-        mediaRecorder = new MediaRecorder(recordingStream, options);
+        mediaRecorder = new MediaRecorder(recordingStream,options);
 
-        mediaRecorder.ondataavailable = event => {
-            if(event.data && event.data.size > 0){
+        mediaRecorder.ondataavailable = event=>{
+            if(event.data && event.data.size>0){
                 recordingChunks.push(event.data);
             }
         };
 
-        mediaRecorder.onstop = async () => {
-            if(recordingAnimFrame){
-                cancelAnimationFrame(recordingAnimFrame);
-                recordingAnimFrame = null;
-            }
-
-            recScreenVid.srcObject = null;
-            recCamVid.srcObject = null;
-            recordingCanvas = null;
-
-            recordingBlob = new Blob(recordingChunks, {
-                type: mediaRecorder.mimeType || "video/webm"
+        mediaRecorder.onstop = async()=>{
+            recordingBlob = new Blob(recordingChunks,{
+                type:mediaRecorder.mimeType || "video/webm"
             });
 
             if(recordingAudioContext){
@@ -1037,7 +1057,9 @@ async function startRecording(){
             recordingUrl = URL.createObjectURL(recordingBlob);
             downloadBtn.disabled = false;
 
-            recordStatus.innerHTML = "✓ Completed!";
+            recordStatus.innerHTML =
+            "✓ Recording completed! Ready to download.";
+
             startRecordBtn.disabled = false;
             stopRecordBtn.disabled = true;
         };
@@ -1048,18 +1070,14 @@ async function startRecording(){
         stopRecordBtn.disabled = false;
 
         recordStatus.innerHTML =
-        '<span class="record-dot recording"></span> RECORDING';
+        '<span class="record-dot recording"></span> RECORDING NOW';
 
     }catch(error){
-        console.error("Recording error:", error);
-        recordStatus.innerText = "Failed: " + error.message;
+        console.error("Recording error:",error);
+        recordStatus.innerText = "Recording failed: " + error.message;
         startRecordBtn.disabled = false;
         stopRecordBtn.disabled = true;
 
-        if(recordingAnimFrame){
-            cancelAnimationFrame(recordingAnimFrame);
-            recordingAnimFrame = null;
-        }
         if(recordingAudioContext){
             await recordingAudioContext.close().catch(()=>{});
             recordingAudioContext = null;
@@ -1068,10 +1086,10 @@ async function startRecording(){
 }
 
 function stopRecording(){
-    if(mediaRecorder && mediaRecorder.state === "recording"){
+    if(mediaRecorder && mediaRecorder.state==="recording"){
         mediaRecorder.stop();
         stopRecordBtn.disabled = true;
-        recordStatus.innerText = "Processing...";
+        recordStatus.innerText = "Processing video...";
     }
 }
 
@@ -1090,7 +1108,7 @@ function downloadRecording(){
 }
 
 function stopScreenShare(){
-    if(mediaRecorder && mediaRecorder.state === "recording"){
+    if(mediaRecorder && mediaRecorder.state==="recording"){
         stopRecording();
     }
 
