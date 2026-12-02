@@ -201,6 +201,12 @@ justify-content:space-between;
 gap:8px;
 }
 
+.chat-header-actions{
+display:flex;
+align-items:center;
+gap:6px;
+}
+
 .controls-stack{
 display:grid;
 grid-template-columns:1fr 1fr;
@@ -252,6 +258,15 @@ border:1px solid rgba(56,189,248,.45);
 color:#e0f2fe;
 }
 
+.tiny-btn{
+padding:4px 8px;
+font-size:11px;
+border-radius:7px;
+background:rgba(56,189,248,.14);
+border:1px solid rgba(56,189,248,.35);
+color:#bae6fd;
+}
+
 .mic-on,.cam-on,.saver-active,.talk-on{
 background:linear-gradient(135deg,#16a34a,#059669);
 border-color:rgba(74,222,128,.5);
@@ -273,15 +288,24 @@ background:linear-gradient(135deg,#059669,#047857);
 }
 
 .data-note{
-margin-top:14px;
-padding:11px 12px;
+margin-top:12px;
+padding:10px 12px;
 border-radius:10px;
 background:rgba(14,165,233,.08);
 border:1px dashed rgba(56,189,248,.35);
 color:#bae6fd;
-font-size:12px;
-line-height:1.45;
+font-size:11.5px;
+line-height:1.48;
 text-align:left;
+}
+
+.data-note ul{
+margin:6px 0 0;
+padding-left:16px;
+}
+
+.data-note li{
+margin-bottom:4px;
 }
 
 .join-row{
@@ -378,7 +402,7 @@ flex-wrap:wrap;
 .chat-box{
 display:flex;
 flex-direction:column;
-height:445px;
+height:455px;
 }
 
 .chat-messages{
@@ -654,7 +678,12 @@ onclick="toggleDataSaver()">
 </div>
 
 <div class="data-note">
-<strong>Data Note:</strong> Carrier zero-rating depends only on your mobile operator. Turn on <strong>Data Saver</strong> to lower video resolution & FPS and reduce data usage.
+<strong>Quick Tips:</strong>
+<ul>
+<li><strong>System Audio:</strong> Select a <em>Browser Tab</em> & tick <em>Share tab audio</em> to stream tab sound.</li>
+<li><strong>Avoid Echo:</strong> Use earphones/headset when testing two laptops close together.</li>
+<li><strong>Data Saver:</strong> Turn ON to reduce video FPS & bitrate on mobile data.</li>
+</ul>
 </div>
 </aside>
 
@@ -700,7 +729,13 @@ class="cam-pip" autoplay playsinline muted></video>
 
 <!-- Right: Live Chat -->
 <aside class="panel chat-panel">
-<h2 class="panel-title">💬 Live Chat</h2>
+<h2 class="panel-title">
+<span>💬 Live Chat</span>
+<span class="chat-header-actions">
+<button type="button" id="chat-sound-btn" class="tiny-btn" onclick="toggleChatSound()">🔔 Sound: ON</button>
+<button type="button" class="tiny-btn" onclick="clearChatMessages()">🗑 Clear</button>
+</span>
+</h2>
 
 <div class="chat-box">
 <div id="chat-messages" class="chat-messages">
@@ -764,9 +799,16 @@ onclick="downloadRecording()" disabled>
 
 </div>
 
-<audio id="viewer-remote-audio" autoplay playsinline></audio>
-
 <script>
+
+// Multi-STUN + Optional TURN Config for Mobile Data / Strict NAT Networks
+// Replace or append your own TURN credentials below if needed for strict carrier NATs
+const ICE_SERVERS = [
+    { urls: "stun:stun.l.google.com:19302" },
+    { urls: "stun:stun1.l.google.com:19302" },
+    { urls: "stun:stun2.l.google.com:19302" },
+    { urls: "stun:global.stun.twilio.com:3478" }
+];
 
 const videoElement = document.getElementById("screen-video");
 const camPreview = document.getElementById("cam-preview");
@@ -783,7 +825,7 @@ const stopBtn = document.getElementById("stop-btn");
 const joinBtn = document.getElementById("join-btn");
 const leaveBtn = document.getElementById("leave-btn");
 const viewerTalkBtn = document.getElementById("viewer-talk-btn");
-const viewerRemoteAudio = document.getElementById("viewer-remote-audio");
+const chatSoundBtn = document.getElementById("chat-sound-btn");
 const chatMessages = document.getElementById("chat-messages");
 const chatInput = document.getElementById("chat-input");
 
@@ -809,6 +851,7 @@ let camEnabled = false;
 let micEnabled = false;
 let viewerTalkEnabled = false;
 let dataSaverEnabled = false;
+let chatSoundEnabled = true;
 let activeCalls = [];
 let viewerOutgoingCall = null;
 let connectedHostPeerId = null;
@@ -828,6 +871,38 @@ let compositeVideoEl = null;
 
 function generateShortId(){
     return Math.floor(100000 + Math.random()*900000).toString();
+}
+
+function playChatBeep(){
+    if(!chatSoundEnabled) return;
+    try{
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if(!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(740, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(980, ctx.currentTime + 0.09);
+        gain.gain.setValueAtTime(0.08, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.14);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.15);
+        osc.onended = ()=>{ ctx.close().catch(()=>{}); };
+    }catch(_){}
+}
+
+function toggleChatSound(){
+    chatSoundEnabled = !chatSoundEnabled;
+    chatSoundBtn.innerText = chatSoundEnabled ? "🔔 Sound: ON" : "🔕 Sound: OFF";
+    if(chatSoundEnabled) playChatBeep();
+}
+
+function clearChatMessages(){
+    chatMessages.innerHTML =
+    '<div class="msg-item msg-peer"><div class="msg-meta">System</div>Chat cleared.</div>';
 }
 
 function formatDuration(totalSec){
@@ -861,6 +936,10 @@ function appendChatMessage(sender, text, isSelf){
     div.appendChild(body);
     chatMessages.appendChild(div);
     chatMessages.scrollTop = chatMessages.scrollHeight;
+
+    if(!isSelf){
+        playChatBeep();
+    }
 }
 
 function bindDataConnection(conn){
@@ -998,7 +1077,12 @@ function initPeer(preferredId){
         peer.destroy();
     }
 
-    peer = new Peer("vihan-ss-" + shortId);
+    peer = new Peer("vihan-ss-" + shortId, {
+        config: {
+            iceServers: ICE_SERVERS,
+            iceCandidatePoolSize: 4
+        }
+    });
 
     peer.on("open",()=>{
         liveBadge.innerText = "● LIVE SYSTEM READY";
@@ -1023,18 +1107,8 @@ function initPeer(preferredId){
     });
 
     peer.on("call",call=>{
-        const incomingAudioTracks = call.remoteStream ? call.remoteStream.getAudioTracks() : [];
-        if(incomingAudioTracks.length){
-            const audioEl = document.createElement("audio");
-            audioEl.autoplay = true;
-            audioEl.playsInline = true;
-            audioEl.srcObject = new MediaStream(incomingAudioTracks);
-            audioEl.play().catch(()=>{});
-            peerAudioNodes.push(audioEl);
-        }
-
-        call.on("stream",remoteStream=>{
-            const audioTracks = remoteStream.getAudioTracks();
+        const attachRemoteAudio = (stream)=>{
+            const audioTracks = stream ? stream.getAudioTracks() : [];
             if(audioTracks.length){
                 const audioEl = document.createElement("audio");
                 audioEl.autoplay = true;
@@ -1043,6 +1117,14 @@ function initPeer(preferredId){
                 audioEl.play().catch(()=>{});
                 peerAudioNodes.push(audioEl);
             }
+        };
+
+        if(call.remoteStream){
+            attachRemoteAudio(call.remoteStream);
+        }
+
+        call.on("stream",remoteStream=>{
+            attachRemoteAudio(remoteStream);
         });
 
         const streamToSend = combinedStream || camStream || screenStream;
